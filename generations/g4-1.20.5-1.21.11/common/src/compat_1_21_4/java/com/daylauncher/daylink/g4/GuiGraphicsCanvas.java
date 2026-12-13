@@ -102,13 +102,14 @@ public final class GuiGraphicsCanvas implements Canvas {
         if (((cTop >>> 24) & 0xFF) == 0 && ((cBot >>> 24) & 0xFF) == 0) return;
 
         Matrix4f mat = g.pose().last().pose();
-        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        g.drawSpecial(buf -> {
+            VertexConsumer vc = buf.getBuffer(RenderType.gui());
         quad(vc, mat,
                 x, y, cTop,
                 x, y + h, cBot,
                 x + w, y + h, cBot,
                 x + w, y, cTop);
-        g.flush();
+        });
     }
 
     @Override
@@ -125,7 +126,8 @@ public final class GuiGraphicsCanvas implements Canvas {
         }
 
         Matrix4f mat = g.pose().last().pose();
-        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        g.drawSpecial(buf -> {
+            VertexConsumer vc = buf.getBuffer(RenderType.gui());
 
         // 1) Tapa superior (CORNER_SEGS tiras trapezoidales con degradado exacto)
         for (int i = 0; i < CORNER_SEGS; i++) {
@@ -196,7 +198,7 @@ public final class GuiGraphicsCanvas implements Canvas {
             }
         }
 
-        g.flush();
+        });
     }
 
     @Override
@@ -244,7 +246,8 @@ public final class GuiGraphicsCanvas implements Canvas {
         }
 
         Matrix4f mat = g.pose().last().pose();
-        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        g.drawSpecial(buf -> {
+            VertexConsumer vc = buf.getBuffer(RenderType.gui());
         float innerCore = Math.max(0f, halfTh - aa * 0.35f);
         float outerCore = halfTh - aa * 0.35f;
         float innerAa = halfTh + aa * 0.85f;
@@ -279,7 +282,7 @@ public final class GuiGraphicsCanvas implements Canvas {
                     ax + anx * outerAa, ay + any * outerAa, tca);
         }
 
-        g.flush();
+        });
     }
 
     @Override
@@ -290,7 +293,8 @@ public final class GuiGraphicsCanvas implements Canvas {
 
         int segs = 20;
         Matrix4f mat = g.pose().last().pose();
-        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        g.drawSpecial(buf -> {
+            VertexConsumer vc = buf.getBuffer(RenderType.gui());
         int tcol = transparent(col);
         float rInner = Math.max(0.2f, radius - aa * 0.35f);
         float rOuter = radius + aa * 0.75f;
@@ -315,7 +319,7 @@ public final class GuiGraphicsCanvas implements Canvas {
                     cx + c0 * rOuter, cy + s0 * rOuter, tcol);
         }
 
-        g.flush();
+        });
     }
 
     @Override
@@ -351,7 +355,8 @@ public final class GuiGraphicsCanvas implements Canvas {
 
         float stroke = Math.max(aa * 1.35f, size * 0.11f);
         Matrix4f mat = g.pose().last().pose();
-        VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+        g.drawSpecial(buf -> {
+            VertexConsumer vc = buf.getBuffer(RenderType.gui());
 
         switch (icon) {
             case PEOPLE:
@@ -455,7 +460,7 @@ public final class GuiGraphicsCanvas implements Canvas {
                 break;
         }
 
-        g.flush();
+        });
     }
 
     private void drawGpuRing(VertexConsumer vc, Matrix4f mat, float cx, float cy, float r, float thickness, int col) {

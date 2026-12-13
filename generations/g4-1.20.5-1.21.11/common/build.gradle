@@ -7,10 +7,16 @@ sourceSets {
     main {
         java {
             if (targetMc == "1.20.6") {
-                exclude "**/GuiGraphicsCanvas.java"
+                exclude { e ->
+                    def p = e.file.absolutePath.replace('\\', '/')
+                    p.endsWith('/src/main/java/com/daylauncher/daylink/g4/GuiGraphicsCanvas.java')
+                }
                 srcDir "src/compat_1_20_6/java"
             } else if (targetMc.startsWith("1.21.4") || targetMc.startsWith("1.21.5")) {
-                exclude "**/GuiGraphicsCanvas.java"
+                exclude { e ->
+                    def p = e.file.absolutePath.replace('\\', '/')
+                    p.endsWith('/src/main/java/com/daylauncher/daylink/g4/GuiGraphicsCanvas.java')
+                }
                 srcDir "src/compat_1_21_4/java"
             }
         }
