@@ -18,16 +18,21 @@ public final class Friend {
     }
 
     public boolean isOnline() {
-        return "online".equalsIgnoreCase(status) || "playing".equalsIgnoreCase(status);
+        return "online".equalsIgnoreCase(status)
+                || "playing".equalsIgnoreCase(status)
+                || "lobby".equalsIgnoreCase(status);
     }
 
     public String getSubtitle() {
         if (isOnline()) {
-            String act = (activity != null && !activity.trim().isEmpty()) ? activity : "Jugando";
+            String act = (activity != null) ? activity.trim() : "";
+            if (act.isEmpty()) {
+                act = "playing".equalsIgnoreCase(status) ? "Jugando" : "En el lobby";
+            }
             return "En línea · " + act;
         }
         if (lastSeen != null && !lastSeen.trim().isEmpty()) {
-            return "Desconectado · " + lastSeen;
+            return "Desconectado · " + lastSeen.trim();
         }
         return "Desconectado";
     }

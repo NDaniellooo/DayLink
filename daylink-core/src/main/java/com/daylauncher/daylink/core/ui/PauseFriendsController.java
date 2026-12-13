@@ -78,7 +78,7 @@ public final class PauseFriendsController {
         searchW = panelW - pad * 2f;
         searchH = UiTheme.clamp(panelH * 0.088f, 18f, 25f);
 
-        searchInvW = UiTheme.clamp(searchW * 0.34f, 40f, 56f);
+        searchInvW = UiTheme.clamp(searchW * 0.38f, 42f, 60f);
         searchInvH = searchH - 4f;
         searchInvX = searchX + searchW - searchInvW - 2f;
         searchInvY = searchY + 2f;
@@ -94,7 +94,8 @@ public final class PauseFriendsController {
         gearS = ico; gearX = panelX + pad + 2f; gearY = footerY + (footerH - ico) * 0.5f;
         refS = ico; refX = gearX + ico + UiTheme.clamp(panelW * 0.055f, 7f, 12f); refY = gearY;
 
-        reqW = UiTheme.clamp(panelW * 0.48f, 64f, 96f);
+        float maxReqW = Math.max(48f, (panelX + panelW - pad) - (refX + refS + 7f));
+        reqW = Math.min(maxReqW, UiTheme.clamp(panelW * 0.58f, 68f, 114f));
         reqH = UiTheme.clamp(footerH * 0.80f, 16f, 22f);
         reqX = panelX + panelW - pad - reqW;
         reqY = footerY + (footerH - reqH) * 0.5f;
@@ -141,15 +142,25 @@ public final class PauseFriendsController {
         c.drawIcon(IconId.PEOPLE, x + pad, panelY + pad + 1f, hIco, UiTheme.argb(UiTheme.PURPLE, ease));
 
         float tLeft = x + pad + hIco + UiTheme.clamp(panelW * 0.048f, 5f, 9f);
-        float tScale = UiTheme.clamp(panelW / 172f, 0.72f, 0.96f);
+        float availHdrW = Math.max(24f, (x + panelW - pad) - tLeft - 2f);
+        float tScale = UiTheme.clamp(panelW / 172f, 0.70f, 0.96f);
+        float fullTitleW = c.measureText("Amigos ", tScale, true) + c.measureText("DayLink", tScale, false);
+        if (fullTitleW > availHdrW && fullTitleW > 1f) {
+            tScale = Math.max(0.50f, tScale * (availHdrW / fullTitleW));
+        }
         c.drawText("Amigos ", tLeft, panelY + pad + 1f, tScale, UiTheme.argb(0xFFFFFF, ease), true);
         float p1W = c.measureText("Amigos ", tScale, true);
         c.drawText("DayLink", tLeft + p1W, panelY + pad + 1f, tScale, UiTheme.argb(UiTheme.PURPLE, ease), false);
 
         if (!online.isOnlineActive()) {
-            float mScale = UiTheme.clamp(panelW / 185f, 0.68f, 0.86f);
+            float mScale = UiTheme.clamp(panelW / 185f, 0.64f, 0.86f);
             String offMsg = "Modo online desactivado";
             float mw = c.measureText(offMsg, mScale, false);
+            float maxOffW = panelW - pad * 2f;
+            if (mw > maxOffW && mw > 1f) {
+                mScale = Math.max(0.50f, mScale * (maxOffW / mw));
+                mw = c.measureText(offMsg, mScale, false);
+            }
             c.drawText(offMsg, x + (panelW - mw) * 0.5f, actY - UiTheme.clamp(panelH * 0.075f, 14f, 20f),
                     mScale, UiTheme.argb(0xCBD5E1, 0.90f * ease), false);
 
@@ -166,11 +177,17 @@ public final class PauseFriendsController {
         for (Friend f : all) {
             if (f.isOnline()) onCount++; else offCount++;
         }
-        float subScale = tScale * 0.78f;
+        float subScale = tScale * 0.76f;
         float subY = panelY + pad + 12f * tScale + 1.5f;
         String sOn = onCount + " En línea";
-        String sSep = " • ";
+        String sSep = " · ";
         String sOff = offCount + " Desconectados";
+        float totalSubW = c.measureText(sOn, subScale, false)
+                + c.measureText(sSep, subScale, false)
+                + c.measureText(sOff, subScale, false);
+        if (totalSubW > availHdrW && totalSubW > 1f) {
+            subScale = Math.max(0.46f, subScale * (availHdrW / totalSubW));
+        }
         float cx = tLeft;
         c.drawText(sOn, cx, subY, subScale, UiTheme.argb(UiTheme.ONLINE_GREEN, 0.96f * ease), false);
         cx += c.measureText(sOn, subScale, false);
@@ -185,17 +202,36 @@ public final class PauseFriendsController {
         int sRim = searchFocused ? UiTheme.argb(0xC4B5FD, 0.66f * ease) : UiTheme.argb(0xFFFFFF, 0.18f * ease);
         c.strokeRoundRectGradient(sx, searchY, searchW, searchH, sr, 0.9f, sRim, sRim, sRim, sRim);
 
-        float sIco = UiTheme.clamp(searchH * 0.44f, 7.5f, 10.5f);
-        float sScale = UiTheme.clamp(searchH / 26f, 0.64f, 0.80f);
-        c.drawIcon(IconId.SEARCH, sx + 6f, searchY + (searchH - sIco) * 0.5f, sIco, UiTheme.argb(UiTheme.OFFLINE_GRAY, 0.86f * ease));
-        String qText = (searchQuery.isEmpty() && !searchFocused) ? "Buscar amigo..." : searchQuery;
-        c.drawText(qText, sx + 6f + sIco + 4.5f, searchY + (searchH - 8f * sScale) * 0.5f, sScale,
-                UiTheme.argb(searchQuery.isEmpty() && !searchFocused ? UiTheme.OFFLINE_GRAY : 0xF8FAFC, 0.92f * ease), false);
+        float sIco = UiTheme.clamp(searchH * 0.40f, 7f, 9.5f);
+        float sScale = UiTheme.clamp(searchH / 28f, 0.58f, 0.76f);
 
-        // Botón interno "Invitar"
-        c.drawIcon(IconId.PERSON_PLUS, searchInvX + xOff + 3f, searchInvY + (searchInvH - sIco) * 0.5f, sIco, UiTheme.argb(0xE2E8F0, 0.92f * ease));
-        c.drawText("Invitar", searchInvX + xOff + 3f + sIco + 3f, searchInvY + (searchInvH - 8f * sScale) * 0.5f,
-                sScale, UiTheme.argb(0xE2E8F0, 0.92f * ease), false);
+        // Botón interno "Invitar" ajustado a su ancho real para que nunca choque con el texto de búsqueda
+        String invLbl = "Invitar";
+        float invScale = sScale;
+        float invTextW = c.measureText(invLbl, invScale, false);
+        float maxInvW = searchInvW - 6f;
+        if (sIco + 3f + invTextW > maxInvW && (sIco + 3f + invTextW) > 1f) {
+            invScale = Math.max(0.48f, invScale * (maxInvW / (sIco + 3f + invTextW)));
+            invTextW = c.measureText(invLbl, invScale, false);
+        }
+        float invTotalW = sIco + 3f + invTextW;
+        float invStartX = searchInvX + xOff + Math.max(3f, (searchInvW - invTotalW) * 0.5f);
+        // Separador sutil entre búsqueda e Invitar
+        c.fillRect(searchInvX + xOff - 1f, searchY + 4f, 1f, searchH - 8f,
+                UiTheme.argb(0xFFFFFF, 0.14f * ease), UiTheme.argb(0xFFFFFF, 0.14f * ease));
+        c.drawIcon(IconId.PERSON_PLUS, invStartX, searchInvY + (searchInvH - sIco) * 0.5f, sIco, UiTheme.argb(0xE2E8F0, 0.92f * ease));
+        c.drawText(invLbl, invStartX + sIco + 3f, searchInvY + (searchInvH - 8f * invScale) * 0.5f,
+                invScale, UiTheme.argb(0xE2E8F0, 0.92f * ease), false);
+
+        // Texto de búsqueda recortado estrictamente antes del separador
+        c.drawIcon(IconId.SEARCH, sx + 5.5f, searchY + (searchH - sIco) * 0.5f, sIco, UiTheme.argb(UiTheme.OFFLINE_GRAY, 0.86f * ease));
+        float queryX = sx + 5.5f + sIco + 4f;
+        float maxQueryW = Math.max(12f, (searchInvX + xOff - 4f) - queryX);
+        boolean isPlaceholder = searchQuery.isEmpty() && !searchFocused;
+        String rawQuery = isPlaceholder ? "Buscar amigo..." : searchQuery;
+        String qText = trimToWidth(c, rawQuery, sScale, false, maxQueryW);
+        c.drawText(qText, queryX, searchY + (searchH - 8f * sScale) * 0.5f, sScale,
+                UiTheme.argb(isPlaceholder ? UiTheme.OFFLINE_GRAY : 0xF8FAFC, 0.92f * ease), false);
 
         // Divisoria superior
         float divTop = searchY + searchH + UiTheme.clamp(panelH * 0.020f, 3.5f, 6f);
@@ -206,10 +242,10 @@ public final class PauseFriendsController {
         c.pushClip(Math.round(x + pad - 2f), Math.round(listTopY), Math.round(panelW - pad * 2f + 4f), Math.round(listBotY - listTopY));
 
         float avS = UiTheme.clamp(rowH * 0.64f, 15f, 22f);
-        float btnW = UiTheme.clamp(panelW * 0.28f, 36f, 52f);
+        float btnW = UiTheme.clamp(panelW * 0.27f, 36f, 50f);
         float btnH = UiTheme.clamp(rowH * 0.54f, 14f, 19f);
-        float nScale = UiTheme.clamp(rowH / 38f, 0.68f, 0.86f);
-        float stScale = nScale * 0.82f;
+        float nScale = UiTheme.clamp(rowH / 38f, 0.66f, 0.84f);
+        float stScaleBase = nScale * 0.80f;
 
         for (int i = 0; i < visible.size(); i++) {
             float ry = listTopY + i * rowH - scrollOffset;
@@ -223,21 +259,41 @@ public final class PauseFriendsController {
             c.drawCircle(avX + avS - 1.5f, avY + avS - 1.5f, 2.4f,
                     UiTheme.argb(on ? UiTheme.ONLINE_GREEN : 0x6B7280, ease));
 
+            float bx = x + panelW - pad - btnW;
             float infoX = avX + avS + UiTheme.clamp(panelW * 0.045f, 5f, 8f);
-            c.drawText(f.username, infoX, ry + rowH * 0.19f, nScale, UiTheme.argb(0xFFFFFF, ease), true);
-            c.drawText(f.getSubtitle(), infoX, ry + rowH * 0.54f, stScale,
+            float maxInfoW = Math.max(16f, (on ? (bx - 4f) : (x + panelW - pad)) - infoX);
+
+            String safeName = trimToWidth(c, f.username, nScale, true, maxInfoW);
+            c.drawText(safeName, infoX, ry + rowH * 0.19f, nScale, UiTheme.argb(0xFFFFFF, ease), true);
+
+            String rawSub = f.getSubtitle();
+            float stScale = stScaleBase;
+            float subW = c.measureText(rawSub, stScale, false);
+            if (subW > maxInfoW && subW > 1f) {
+                float shrunk = stScale * (maxInfoW / subW);
+                if (shrunk >= 0.52f) {
+                    stScale = shrunk;
+                } else {
+                    stScale = 0.52f;
+                }
+            }
+            String safeSub = trimToWidth(c, rawSub, stScale, false, maxInfoW);
+            c.drawText(safeSub, infoX, ry + rowH * 0.55f, stScale,
                     UiTheme.argb(on ? UiTheme.ONLINE_GREEN : UiTheme.OFFLINE_GRAY, 0.90f * ease), false);
 
             if (on) {
                 boolean invited = online.isInvited(f.username);
-                float bx = x + panelW - pad - btnW;
                 float by = ry + (rowH - btnH) * 0.5f;
                 boolean hov = !invited && my >= listTopY && my <= listBotY
                         && UiTheme.hit(mx, my, panelX + panelW - pad - btnW, by, btnW, btnH);
                 drawActionPill(c, bx, by, btnW, btnH, 5.5f, invited, hov, ease);
                 String bt = invited ? "Invitado" : "Invitar";
-                float bs = UiTheme.clamp(btnH / 23f, 0.60f, 0.78f);
+                float bs = UiTheme.clamp(btnH / 24f, 0.56f, 0.74f);
                 float bw = c.measureText(bt, bs, false);
+                if (bw > btnW - 8f && bw > 1f) {
+                    bs = Math.max(0.46f, bs * ((btnW - 8f) / bw));
+                    bw = c.measureText(bt, bs, false);
+                }
                 c.drawText(bt, bx + (btnW - bw) * 0.5f, by + (btnH - 8f * bs) * 0.5f, bs,
                         UiTheme.argb(invited ? 0x9CA3AF : 0xF8FAFC, (invited ? 0.80f : 0.97f) * ease), false);
             }
@@ -255,12 +311,20 @@ public final class PauseFriendsController {
         boolean hovReq = UiTheme.hit(mx, my, reqX, reqY, reqW, reqH);
         drawActionPill(c, reqX + xOff, reqY, reqW, reqH, 6f, false, hovReq, ease);
         String reqLbl = "Solicitudes (" + online.getPendingRequestsCount() + ")";
-        float rScale = UiTheme.clamp(reqH / 24f, 0.60f, 0.78f);
-        float rIco = UiTheme.clamp(reqH * 0.48f, 7.5f, 10f);
+        float rScale = UiTheme.clamp(reqH / 25f, 0.56f, 0.74f);
+        float rIco = UiTheme.clamp(reqH * 0.44f, 7f, 9.5f);
+        float rGap = 3.5f;
         float rtw = c.measureText(reqLbl, rScale, false);
-        float rsx = reqX + xOff + Math.max(4f, (reqW - (rIco + 3.5f + rtw)) * 0.5f);
+        float maxReqContentW = reqW - 10f;
+        if (rIco + rGap + rtw > maxReqContentW && rtw > 1f) {
+            float availTextW = Math.max(12f, maxReqContentW - rIco - rGap);
+            rScale = Math.max(0.46f, rScale * (availTextW / rtw));
+            rtw = c.measureText(reqLbl, rScale, false);
+        }
+        float reqTotalW = rIco + rGap + rtw;
+        float rsx = reqX + xOff + Math.max(5f, (reqW - reqTotalW) * 0.5f);
         c.drawIcon(IconId.PERSON_PLUS, rsx, reqY + (reqH - rIco) * 0.5f, rIco, UiTheme.argb(0xF1F5F9, 0.96f * ease));
-        c.drawText(reqLbl, rsx + rIco + 3.5f, reqY + (reqH - 8f * rScale) * 0.5f, rScale, UiTheme.argb(0xF1F5F9, 0.96f * ease), false);
+        c.drawText(reqLbl, rsx + rIco + rGap, reqY + (reqH - 8f * rScale) * 0.5f, rScale, UiTheme.argb(0xF1F5F9, 0.96f * ease), false);
     }
 
     private void renderCapsule(Canvas c, double mx, double my, float ease, float yOff) {
@@ -280,26 +344,35 @@ public final class PauseFriendsController {
 
         boolean voiceOn = config.voiceEnabled;
         boolean micOn = voiceOn && !config.micMuted;
-        float tScale = UiTheme.clamp(capH / 28f, 0.68f, 0.88f);
-        float iSize = UiTheme.clamp(capH * 0.44f, 8.5f, 12.5f);
-        float ty = y + (capH - 8f * tScale) * 0.5f;
+        float tScale = UiTheme.clamp(capH / 28f, 0.64f, 0.84f);
+        float iSize = UiTheme.clamp(capH * 0.42f, 8f, 12f);
         float iy = y + (capH - iSize) * 0.5f;
 
         String micTxt = micOn ? "Mic: ON" : "Mic: OFF";
         float leftW = midX - capX;
-        float mw = c.measureText(micTxt, tScale, false);
-        float mStart = capX + Math.max(6f, (leftW - (iSize + 4.5f + mw)) * 0.5f);
+        float mScale = tScale;
+        float mw = c.measureText(micTxt, mScale, false);
+        if (iSize + 4.5f + mw > leftW - 10f && mw > 1f) {
+            mScale = Math.max(0.48f, mScale * ((leftW - 10f - iSize - 4.5f) / mw));
+            mw = c.measureText(micTxt, mScale, false);
+        }
+        float mStart = capX + Math.max(5f, (leftW - (iSize + 4.5f + mw)) * 0.5f);
         int micCol = UiTheme.argb(0xF8FAFC, (voiceOn ? 0.97f : 0.58f) * ease);
         c.drawIcon(micOn ? IconId.MIC : IconId.MIC_OFF, mStart, iy, iSize, micCol);
-        c.drawText(micTxt, mStart + iSize + 4.5f, ty, tScale, micCol, false);
+        c.drawText(micTxt, mStart + iSize + 4.5f, y + (capH - 8f * mScale) * 0.5f, mScale, micCol, false);
 
         String vTxt = "Voz 3D (" + platform.getOpenVoiceKeyLabel() + ")";
         float rightW = (capX + capW) - midX;
-        float vw = c.measureText(vTxt, tScale, false);
-        float vStart = midX + Math.max(6f, (rightW - (iSize + 4.5f + vw)) * 0.5f);
+        float vScale = tScale;
+        float vw = c.measureText(vTxt, vScale, false);
+        if (iSize + 4.5f + vw > rightW - 10f && vw > 1f) {
+            vScale = Math.max(0.48f, vScale * ((rightW - 10f - iSize - 4.5f) / vw));
+            vw = c.measureText(vTxt, vScale, false);
+        }
+        float vStart = midX + Math.max(5f, (rightW - (iSize + 4.5f + vw)) * 0.5f);
         int vCol = UiTheme.argb(0xF8FAFC, 0.97f * ease);
         c.drawIcon(IconId.SPEAKER, vStart, iy, iSize, vCol);
-        c.drawText(vTxt, vStart + iSize + 4.5f, ty, tScale, vCol, false);
+        c.drawText(vTxt, vStart + iSize + 4.5f, y + (capH - 8f * vScale) * 0.5f, vScale, vCol, false);
     }
 
     public boolean mouseClicked(double mx, double my, int button) {
@@ -351,7 +424,7 @@ public final class PauseFriendsController {
 
         if (my >= listTopY && my <= listBotY) {
             List<Friend> visible = filterFriends(online.getFriends());
-            float btnW = UiTheme.clamp(panelW * 0.28f, 36f, 52f);
+            float btnW = UiTheme.clamp(panelW * 0.27f, 36f, 50f);
             float btnH = UiTheme.clamp(rowH * 0.54f, 14f, 19f);
             float bx = panelX + panelW - pad - btnW;
             for (int i = 0; i < visible.size(); i++) {
@@ -426,6 +499,19 @@ public final class PauseFriendsController {
             }
         }
         return out;
+    }
+
+    private static String trimToWidth(Canvas c, String text, float scale, boolean bold, float maxW) {
+        if (text == null || text.isEmpty() || maxW <= 4f) return "";
+        if (c.measureText(text, scale, bold) <= maxW) return text;
+        String ell = "...";
+        float ellW = c.measureText(ell, scale, bold);
+        if (ellW >= maxW) return "";
+        int end = text.length();
+        while (end > 0 && c.measureText(text.substring(0, end), scale, bold) + ellW > maxW) {
+            end--;
+        }
+        return text.substring(0, end) + ell;
     }
 
     private void drawActionPill(Canvas c, float x, float y, float w, float h, float r, boolean dim, boolean hov, float a) {
