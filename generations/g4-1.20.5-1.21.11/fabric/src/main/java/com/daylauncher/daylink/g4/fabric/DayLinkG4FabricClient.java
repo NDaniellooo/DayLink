@@ -16,7 +16,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.PauseScreen;
 import org.lwjgl.glfw.GLFW;
 
-/** Adaptador Fabric 1.20.1 usando exclusivamente eventos nativos de Fabric API (cero mixins). */
+/** Adaptador Fabric 1.20.5-1.21.11 usando exclusivamente eventos nativos de Fabric API (cero mixins). */
 public final class DayLinkG4FabricClient implements ClientModInitializer {
     private static KeyMapping openVoiceKey;
     private static G4PlatformBridge bridge;
@@ -62,10 +62,8 @@ public final class DayLinkG4FabricClient implements ClientModInitializer {
                 ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, horiz, vert) ->
                         !core.getPauseUi().mouseScrolled(mx, my, vert));
 
-                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) -> {
-                    if (key == GLFW.GLFW_KEY_BACKSPACE && core.getPauseUi().backspacePressed()) return false;
-                    return true;
-                });
+                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) ->
+                        !core.getPauseUi().keyPressed(key, scan, mods));
             });
 
             ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
