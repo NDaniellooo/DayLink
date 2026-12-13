@@ -1,7 +1,7 @@
 {
   "daylink_version": "7.0.0",
   "min_launcher_version": "5.0",
-  "base_release_url": "https://github.com/NDaniellooo/DayLink/releases/download/v7.0.0",
+  "base_release_url": "https://github.com/NDaniellooo/DayLink/releases/latest/download",
   "rules": [
     {
       "file": "daylink-7.0.0+mc1.20.1-fabric.jar",
