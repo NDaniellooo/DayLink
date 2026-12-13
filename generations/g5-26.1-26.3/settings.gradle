@@ -11,6 +11,8 @@ pluginManagement {
 rootProject.name = "daylink-g5"
 
 includeBuild("../../daylink-core")
-include("fabric")
-include("neoforge")
-include("forge")
+
+def onlyLoader = providers.gradleProperty("g5_loader").getOrElse("all")
+if (onlyLoader == "all" || onlyLoader == "fabric") include("fabric")
+if (onlyLoader == "all" || onlyLoader == "neoforge") include("neoforge")
+if (onlyLoader == "all" || onlyLoader == "forge") include("forge")

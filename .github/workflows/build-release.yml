@@ -12,6 +12,7 @@ permissions:
 jobs:
   test-core:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -32,6 +33,7 @@ jobs:
   build-matrix:
     needs: test-core
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -67,9 +69,24 @@ jobs:
         with:
           gradle-version: ${{ matrix.gradle }}
       - name: Build ${{ matrix.name }}
+        if: ${{ !startsWith(matrix.name, 'g5-') }}
         working-directory: ${{ matrix.dir }}
         run: gradle build copyDist ${{ matrix.args }} --no-daemon --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64,JAVA_HOME
+      - name: Build ${{ matrix.name }} (Fabric / NeoForge / Forge)
+        if: ${{ startsWith(matrix.name, 'g5-') }}
+        working-directory: ${{ matrix.dir }}
+        run: |
+          STATUS=0
+          for LOADER in fabric neoforge forge; do
+            echo "=== Building ${{ matrix.name }} ($LOADER) ==="
+            if ! gradle build copyDist ${{ matrix.args }} -Pg5_loader=$LOADER --no-daemon --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_17_X64,JAVA_HOME_21_X64,JAVA_HOME_25_X64,JAVA_HOME; then
+              echo "::warning::Falló loader $LOADER en ${{ matrix.name }}"
+              STATUS=1
+            fi
+          done
+          exit $STATUS
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: jars-${{ matrix.name }}
           path: dist/*.jar

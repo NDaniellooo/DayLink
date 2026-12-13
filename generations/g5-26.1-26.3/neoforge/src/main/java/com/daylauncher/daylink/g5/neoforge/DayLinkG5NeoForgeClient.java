@@ -109,7 +109,7 @@ public final class DayLinkG5NeoForgeClient {
     public void onPauseCharTyped(ScreenEvent.CharacterTyped.Pre event) {
         if (!(event.getScreen() instanceof PauseScreen)) return;
         DayLinkCore core = DayLinkCore.get();
-        if (core != null && core.isHealthy() && core.getPauseUi().charTyped(event.getCodePoint())) {
+        if (core != null && core.isHealthy() && core.getPauseUi().charTyped((char) event.getCodePoint())) {
             event.setCanceled(true);
         }
     }
