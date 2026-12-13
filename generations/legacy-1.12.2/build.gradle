@@ -1,10 +1,16 @@
 plugins {
     // TODO-VERIFICAR: RetroFuturaGradle 1.4.x permite compilar Forge 1.12.2 con Gradle 8 moderno y JDK 8 toolchain
     id 'com.gtnewhorizons.retrofuturagradle' version '1.4.1'
-    id 'com.github.johnrengelman.shadow' version '8.1.1'
+    id 'com.gradleup.shadow' version '8.3.5'
 }
 
 version = rootProject.mod_version
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://nexus.gtnewhorizons.com/repository/public/' }
+    maven { url = 'https://maven.minecraftforge.net/' }
+}
 group = rootProject.maven_group
 
 minecraft {
