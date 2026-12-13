@@ -1,0 +1,470 @@
+{
+  "daylink_version": "7.0.0",
+  "min_launcher_version": "5.0",
+  "base_release_url": "https://github.com/NDaniellooo/DayLink/releases/download/v7.0.0",
+  "rules": [
+    {
+      "file": "daylink-7.0.0+mc1.20.1-fabric.jar",
+      "mc": [
+        "1.20.1"
+      ],
+      "loader": "fabric",
+      "java_min": 17,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.20.1-forge.jar",
+      "mc": [
+        "1.20.1"
+      ],
+      "loader": "forge",
+      "java_min": 17,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.1-fabric.jar",
+      "mc": [
+        "1.21",
+        "1.21.1"
+      ],
+      "loader": "fabric",
+      "java_min": 21,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.1-neoforge.jar",
+      "mc": [
+        "1.21",
+        "1.21.1"
+      ],
+      "loader": "neoforge",
+      "java_min": 21,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.11-fabric.jar",
+      "mc": [
+        "1.21.11"
+      ],
+      "loader": "fabric",
+      "java_min": 21,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.11-neoforge.jar",
+      "mc": [
+        "1.21.11"
+      ],
+      "loader": "neoforge",
+      "java_min": 21,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.1.2-fabric.jar",
+      "mc": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loader": "fabric",
+      "java_min": 25,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc26.1.2-neoforge.jar",
+      "mc": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loader": "neoforge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.1.2-forge.jar",
+      "mc": [
+        "26.1",
+        "26.1.1",
+        "26.1.2"
+      ],
+      "loader": "forge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.2-fabric.jar",
+      "mc": [
+        "26.2"
+      ],
+      "loader": "fabric",
+      "java_min": 25,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc26.2-neoforge.jar",
+      "mc": [
+        "26.2"
+      ],
+      "loader": "neoforge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.2-forge.jar",
+      "mc": [
+        "26.2"
+      ],
+      "loader": "forge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.3-fabric.jar",
+      "mc": [
+        "26.3"
+      ],
+      "loader": "fabric",
+      "java_min": 25,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc26.3-neoforge.jar",
+      "mc": [
+        "26.3"
+      ],
+      "loader": "neoforge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc26.3-forge.jar",
+      "mc": [
+        "26.3"
+      ],
+      "loader": "forge",
+      "java_min": 25,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.20.6-fabric.jar",
+      "mc": [
+        "1.20.5",
+        "1.20.6"
+      ],
+      "loader": "fabric",
+      "java_min": 21,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.20.6-neoforge.jar",
+      "mc": [
+        "1.20.5",
+        "1.20.6"
+      ],
+      "loader": "neoforge",
+      "java_min": 21,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.4-fabric.jar",
+      "mc": [
+        "1.21.4"
+      ],
+      "loader": "fabric",
+      "java_min": 21,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.4-neoforge.jar",
+      "mc": [
+        "1.21.4"
+      ],
+      "loader": "neoforge",
+      "java_min": 21,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.8-fabric.jar",
+      "mc": [
+        "1.21.8"
+      ],
+      "loader": "fabric",
+      "java_min": 21,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.21.8-neoforge.jar",
+      "mc": [
+        "1.21.8"
+      ],
+      "loader": "neoforge",
+      "java_min": 21,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.16.5-fabric.jar",
+      "mc": [
+        "1.16.5"
+      ],
+      "loader": "fabric",
+      "java_min": 8,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.16.5-forge.jar",
+      "mc": [
+        "1.16.5"
+      ],
+      "loader": "forge",
+      "java_min": 8,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.18.2-fabric.jar",
+      "mc": [
+        "1.18.2"
+      ],
+      "loader": "fabric",
+      "java_min": 17,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.18.2-forge.jar",
+      "mc": [
+        "1.18.2"
+      ],
+      "loader": "forge",
+      "java_min": 17,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.19.2-fabric.jar",
+      "mc": [
+        "1.19.2"
+      ],
+      "loader": "fabric",
+      "java_min": 17,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.19.2-forge.jar",
+      "mc": [
+        "1.19.2"
+      ],
+      "loader": "forge",
+      "java_min": 17,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.19.4-fabric.jar",
+      "mc": [
+        "1.19.4"
+      ],
+      "loader": "fabric",
+      "java_min": 17,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.19.4-forge.jar",
+      "mc": [
+        "1.19.4"
+      ],
+      "loader": "forge",
+      "java_min": 17,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.20.4-fabric.jar",
+      "mc": [
+        "1.20.4"
+      ],
+      "loader": "fabric",
+      "java_min": 17,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.20.4-forge.jar",
+      "mc": [
+        "1.20.4"
+      ],
+      "loader": "forge",
+      "java_min": 17,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.12.2-forge.jar",
+      "mc": [
+        "1.12.2"
+      ],
+      "loader": "forge",
+      "java_min": 8,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.13.2-forge.jar",
+      "mc": [
+        "1.13.2"
+      ],
+      "loader": "forge",
+      "java_min": 8,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.14.4-fabric.jar",
+      "mc": [
+        "1.14.4"
+      ],
+      "loader": "fabric",
+      "java_min": 8,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.14.4-forge.jar",
+      "mc": [
+        "1.14.4"
+      ],
+      "loader": "forge",
+      "java_min": 8,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.15.2-fabric.jar",
+      "mc": [
+        "1.15.2"
+      ],
+      "loader": "fabric",
+      "java_min": 8,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.15.2-forge.jar",
+      "mc": [
+        "1.15.2"
+      ],
+      "loader": "forge",
+      "java_min": 8,
+      "dependencies": []
+    },
+    {
+      "file": "daylink-7.0.0+mc1.17.1-fabric.jar",
+      "mc": [
+        "1.17.1"
+      ],
+      "loader": "fabric",
+      "java_min": 16,
+      "dependencies": [
+        {
+          "name": "fabric-api",
+          "source": "modrinth",
+          "required": true
+        }
+      ]
+    },
+    {
+      "file": "daylink-7.0.0+mc1.17.1-forge.jar",
+      "mc": [
+        "1.17.1"
+      ],
+      "loader": "forge",
+      "java_min": 16,
+      "dependencies": []
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// GENERACIÓN G2 (1.13.2 – 1.16.5 | Java 8)
+// TODO-VERIFICAR: 1.13.2 requiere ForgeGradle 5.1; 1.14.4–1.16.5 soportan Architectury Loom / Fabric Loom en Java 8
+def targetProps = new Properties()
+file("targets/${project.property('target_mc')}.properties").withInputStream { targetProps.load(it) }
+targetProps.each { k, v -> rootProject.ext.set(k.toString(), v.toString()) }
+
+allprojects {
+    apply plugin: "java"
+    version = rootProject.mod_version
+    group = rootProject.maven_group
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.architectury.dev/" }
+        maven { url = "https://maven.minecraftforge.net/" }
+    }
+    java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }
+}

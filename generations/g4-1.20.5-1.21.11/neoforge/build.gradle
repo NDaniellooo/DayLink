@@ -1,0 +1,53 @@
+plugins {
+    id "com.github.johnrengelman.shadow" version "8.1.1"
+}
+
+architectury {
+    platformSetupLoomIde()
+    neoForge()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentNeoForge.extendsFrom common
+}
+
+dependencies {
+    neoForge "net.neoforged:neoforge:${rootProject.ext.neoforge_version}"
+
+    implementation "com.daylauncher.daylink:daylink-core:7.0.0"
+    shadowCommon "com.daylauncher.daylink:daylink-core:7.0.0"
+
+    common(project(path: ":common", configuration: "namedElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive false }
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", rootProject.ext.minecraft_range
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand "version": project.version, "minecraft_range": rootProject.ext.minecraft_range
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = "dev-shadow"
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-neoforge"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn remapJar
+    from remapJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}

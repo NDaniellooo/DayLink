@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "daylink",
+  "version": "${version}",
+  "name": "DayLink",
+  "description": "Amigos online y Chat de Voz 3D integrado para DayLauncher (26.x Vulkan-ready).",
+  "authors": [
+    "DayLauncher"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.daylauncher.daylink.g5.fabric.DayLinkG5FabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "fabric-api": "*",
+    "minecraft": "${fabric_mc_range}",
+    "java": ">=25"
+  }
+}

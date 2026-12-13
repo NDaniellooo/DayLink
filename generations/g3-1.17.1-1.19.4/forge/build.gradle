@@ -1,0 +1,52 @@
+plugins {
+    id "com.github.johnrengelman.shadow" version "8.1.1"
+}
+
+architectury {
+    platformSetupLoomIde()
+    forge()
+}
+
+configurations {
+    common
+    shadowCommon
+    compileClasspath.extendsFrom common
+    runtimeClasspath.extendsFrom common
+    developmentForge.extendsFrom common
+}
+
+dependencies {
+    forge "net.minecraftforge:forge:${rootProject.ext.forge_version}"
+
+    implementation "com.daylauncher.daylink:daylink-core:7.0.0"
+    shadowCommon "com.daylauncher.daylink:daylink-core:7.0.0"
+
+    common(project(path: ":common", configuration: "namedElements")) { transitive false }
+    shadowCommon(project(path: ":common", configuration: "transformProductionForge")) { transitive false }
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.shadowCommon]
+    archiveClassifier = "dev-shadow"
+}
+
+remapJar {
+    inputFile.set shadowJar.archiveFile
+    dependsOn shadowJar
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-forge"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn remapJar
+    from remapJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}

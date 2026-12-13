@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[62,)"
+license="MIT"
+clientSideOnly=true
+
+[[mods]]
+modId="daylink"
+version="${version}"
+displayName="DayLink"
+description='''
+Amigos online y Chat de Voz 3D integrado para DayLauncher (solo cliente, 26.x).
+'''
+
+[[dependencies.daylink]]
+modId="forge"
+mandatory=true
+versionRange="[62,)"
+ordering="NONE"
+side="CLIENT"
+
+[[dependencies.daylink]]
+modId="minecraft"
+mandatory=true
+versionRange="${minecraft_range}"
+ordering="NONE"
+side="CLIENT"

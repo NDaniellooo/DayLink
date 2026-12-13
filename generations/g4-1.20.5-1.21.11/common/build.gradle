@@ -1,0 +1,8 @@
+architectury {
+    common("fabric", "neoforge")
+}
+
+dependencies {
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.ext.fabric_loader_version}"
+    implementation "com.daylauncher.daylink:daylink-core:7.0.0"
+}

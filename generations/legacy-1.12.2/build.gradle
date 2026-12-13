@@ -1,0 +1,49 @@
+plugins {
+    // TODO-VERIFICAR: RetroFuturaGradle 1.4.x permite compilar Forge 1.12.2 con Gradle 8 moderno y JDK 8 toolchain
+    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.1'
+    id 'com.github.johnrengelman.shadow' version '8.1.1'
+}
+
+version = rootProject.mod_version
+group = rootProject.maven_group
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+configurations {
+    bundle
+    implementation.extendsFrom bundle
+}
+
+dependencies {
+    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("mcmod.info") {
+        expand "version": project.version, "mcversion": "1.12.2"
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.bundle]
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc1.12.2-forge"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn shadowJar
+    from shadowJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}

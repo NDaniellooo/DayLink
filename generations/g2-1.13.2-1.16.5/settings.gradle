@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.architectury.dev/" }
+        maven { url = "https://maven.minecraftforge.net/" }
+        gradlePluginPortal()
+    }
+}
+rootProject.name = "daylink-g2"
+includeBuild("../../daylink-core")
+include("forge")
+// Nota: 1.13.2 es Forge-only (Fabric inicia en 1.14).
+include("fabric")

@@ -1,0 +1,42 @@
+plugins {
+    // TODO-VERIFICAR: usar id 'net.fabricmc.fabric-loom-remap' o 'net.fabricmc.fabric-loom' versión sin mappings de 26.x
+    id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'
+    id 'com.gradleup.shadow' version '9.0.0-beta12'
+}
+
+sourceSets.main.java.srcDir file("../shared/src/main/java")
+sourceSets.main.resources.srcDir file("../shared/src/main/resources")
+
+configurations {
+    bundle
+    implementation.extendsFrom bundle
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.ext.minecraft_version}"
+    // Sin mappings: Minecraft 26.x ya no está ofuscado
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.ext.fabric_loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${rootProject.ext.fabric_api_version}"
+    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "fabric_mc_range", rootProject.ext.fabric_mc_range
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "fabric_mc_range": rootProject.ext.fabric_mc_range
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.bundle]
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-fabric"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn shadowJar
+    from shadowJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}

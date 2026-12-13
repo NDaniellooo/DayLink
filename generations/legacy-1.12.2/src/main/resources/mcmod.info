@@ -1,0 +1,13 @@
+[
+  {
+    "modid": "daylink",
+    "name": "DayLink",
+    "description": "Amigos online y Chat de Voz 3D integrado para DayLauncher (solo cliente).",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": [
+      "DayLauncher"
+    ],
+    "credits": "DayLauncher"
+  }
+]

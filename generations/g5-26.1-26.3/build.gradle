@@ -1,0 +1,29 @@
+// GENERACIÓN G5 (26.1 – 26.3): Java 25, Gradle 9.x, Minecraft SIN ofuscación (sin mappings).
+// TODO-VERIFICAR: confirmar versión exacta de fabric-loom-no-remap / net.neoforged.moddev para Gradle 9.x
+def targetProps = new Properties()
+file("targets/${project.property('target_mc')}.properties").withInputStream { targetProps.load(it) }
+targetProps.each { k, v -> rootProject.ext.set(k.toString(), v.toString()) }
+
+allprojects {
+    apply plugin: "java"
+    version = rootProject.mod_version
+    group = rootProject.maven_group
+
+    repositories {
+        mavenCentral()
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.neoforged.net/releases/" }
+        maven { url = "https://maven.minecraftforge.net/" }
+    }
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(25)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = "UTF-8"
+        options.release = 25
+    }
+}

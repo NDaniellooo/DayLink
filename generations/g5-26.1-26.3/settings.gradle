@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.neoforged.net/releases/" }
+        maven { url = "https://maven.minecraftforge.net/" }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = "daylink-g5"
+
+includeBuild("../../daylink-core")
+include("fabric")
+include("neoforge")
+include("forge")

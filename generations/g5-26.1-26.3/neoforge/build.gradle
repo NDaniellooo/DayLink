@@ -1,0 +1,42 @@
+plugins {
+    // TODO-VERIFICAR: confirmar versión estable de net.neoforged.moddev compatible con Gradle 9 y MC 26.x
+    id 'net.neoforged.moddev' version '2.0.107'
+    id 'com.gradleup.shadow' version '9.0.0-beta12'
+}
+
+sourceSets.main.java.srcDir file("../shared/src/main/java")
+sourceSets.main.resources.srcDir file("../shared/src/main/resources")
+
+neoForge {
+    version = rootProject.ext.neoforge_version
+}
+
+configurations {
+    bundle
+    implementation.extendsFrom bundle
+}
+
+dependencies {
+    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", rootProject.ext.minecraft_range
+    filesMatching("META-INF/neoforge.mods.toml") {
+        expand "version": project.version, "minecraft_range": rootProject.ext.minecraft_range
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.bundle]
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-neoforge"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn shadowJar
+    from shadowJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}

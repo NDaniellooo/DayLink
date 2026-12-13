@@ -1,0 +1,39 @@
+plugins {
+    // TODO-VERIFICAR: confirmar versión exacta de net.minecraftforge.gradle para Gradle 9 y MC 26.x sin ofuscación
+    id 'net.minecraftforge.gradle' version '[7.0,8.0)'
+    id 'com.gradleup.shadow' version '9.0.0-beta12'
+}
+
+sourceSets.main.java.srcDir file("../shared/src/main/java")
+sourceSets.main.resources.srcDir file("../shared/src/main/resources")
+
+configurations {
+    bundle
+    implementation.extendsFrom bundle
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${rootProject.ext.forge_version}"
+    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", rootProject.ext.minecraft_range
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version, "minecraft_range": rootProject.ext.minecraft_range
+    }
+}
+
+shadowJar {
+    configurations = [project.configurations.bundle]
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-forge"
+    archiveClassifier = ""
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn shadowJar
+    from shadowJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
+}
