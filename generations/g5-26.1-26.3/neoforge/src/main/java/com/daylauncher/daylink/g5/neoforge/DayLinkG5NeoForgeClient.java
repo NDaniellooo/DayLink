@@ -18,14 +18,14 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.lwjgl.glfw.GLFW;
 
-/** Adaptador NeoForge G4 (1.20.6 – 1.21.11) usando eventos nativos de NeoForge (cero mixins). */
+/** Adaptador NeoForge G5 (26.x) usando eventos nativos de NeoForge (cero mixins). */
 @Mod(value = "daylink", dist = Dist.CLIENT)
 public final class DayLinkG5NeoForgeClient {
     private static final KeyMapping OPEN_VOICE_KEY = new KeyMapping(
             "key.daylink.open_voice",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_V,
-            "key.categories.daylink"
+            KeyMapping.Category.MISC
     );
     private static G5PlatformBridge bridge;
 
@@ -36,7 +36,7 @@ public final class DayLinkG5NeoForgeClient {
             modBus.addListener(this::onRegisterKeyMappings);
             NeoForge.EVENT_BUS.register(this);
         } catch (Throwable t) {
-            if (bridge != null) bridge.logWarn("[DayLink] Fallo seguro en NeoForge G4 init: " + t.getMessage());
+            if (bridge != null) bridge.logWarn("[DayLink] Fallo seguro en NeoForge G5 init: " + t.getMessage());
         }
     }
 

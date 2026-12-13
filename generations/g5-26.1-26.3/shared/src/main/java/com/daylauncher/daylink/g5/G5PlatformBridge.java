@@ -3,6 +3,7 @@ package com.daylauncher.daylink.g5;
 import com.daylauncher.daylink.core.api.AcousticsMode;
 import com.daylauncher.daylink.core.api.GameState;
 import com.daylauncher.daylink.core.api.Platform;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -44,7 +45,7 @@ public final class G5PlatformBridge implements Platform {
     }
 
     @Override public Path getConfigDir() { return Paths.get("config"); }
-    @Override public String getMinecraftVersion() { return net.minecraft.SharedConstants.getCurrentVersion().getName(); }
+    @Override public String getMinecraftVersion() { return SharedConstants.getCurrentVersion().name(); }
     @Override public String getLoaderName() { return loaderName; }
 
     @Override
@@ -59,7 +60,7 @@ public final class G5PlatformBridge implements Platform {
     @Override
     public boolean isPushToTalkKeyDown() {
         Minecraft mc = Minecraft.getInstance();
-        return mc.getWindow() != null && GLFW.glfwGetKey(mc.getWindow().getWindow(), GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
+        return mc.getWindow() != null && GLFW.glfwGetKey(mc.getWindow().handle(), GLFW.GLFW_KEY_C) == GLFW.GLFW_PRESS;
     }
 
     @Override
@@ -97,7 +98,9 @@ public final class G5PlatformBridge implements Platform {
         if (publishedLanPort > 0) return publishedLanPort;
         int port = HttpUtil.getAvailablePort();
         if (srv.publishServer(GameType.SURVIVAL, false, port)) {
-            srv.setUsesAuthentication(false);
+            try {
+                srv.getClass().getMethod("setUsesAuthentication", boolean.class).invoke(srv, false);
+            } catch (Throwable ignored) {}
             publishedLanPort = port;
             return port;
         }
@@ -125,7 +128,7 @@ public final class G5PlatformBridge implements Platform {
         String srvAddr = mc.getCurrentServer() != null ? mc.getCurrentServer().ip : "";
         return new GameState(
                 true, mc.player.getName().getString(), mc.player.getUUID().toString(),
-                mc.level.dimension().location().toString(),
+                mc.level.dimension().identifier().toString(),
                 eye.x, eye.y, eye.z, mc.player.getYRot(), mc.player.getXRot(),
                 srvAddr, env, remotes
         );

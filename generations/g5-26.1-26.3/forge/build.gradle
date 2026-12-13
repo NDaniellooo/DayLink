@@ -1,7 +1,6 @@
 plugins {
-    // TODO-VERIFICAR: confirmar versión exacta de net.minecraftforge.gradle para Gradle 9 y MC 26.x sin ofuscación
     id 'net.minecraftforge.gradle' version '[7.0,8.0)'
-    id 'com.gradleup.shadow' version '9.0.0-beta12'
+    id 'com.gradleup.shadow' version '9.2.2'
 }
 
 sourceSets.main.java.srcDir file("../shared/src/main/java")
@@ -30,6 +29,10 @@ shadowJar {
     archiveBaseName = "daylink"
     archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-forge"
     archiveClassifier = ""
+}
+
+tasks.named("build").configure {
+    dependsOn shadowJar
 }
 
 tasks.register("copyDist", Copy) {

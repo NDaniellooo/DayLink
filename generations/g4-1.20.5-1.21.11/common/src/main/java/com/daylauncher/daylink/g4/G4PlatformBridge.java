@@ -44,7 +44,19 @@ public final class G4PlatformBridge implements Platform {
     }
 
     @Override public Path getConfigDir() { return Paths.get("config"); }
-    @Override public String getMinecraftVersion() { return net.minecraft.SharedConstants.getCurrentVersion().getName(); }
+    @Override
+    public String getMinecraftVersion() {
+        try {
+            Object v = net.minecraft.SharedConstants.getCurrentVersion();
+            try {
+                return String.valueOf(v.getClass().getMethod("name").invoke(v));
+            } catch (NoSuchMethodException ignored) {
+                return String.valueOf(v.getClass().getMethod("getName").invoke(v));
+            }
+        } catch (Throwable t) {
+            return "1.21";
+        }
+    }
     @Override public String getLoaderName() { return loaderName; }
 
     @Override

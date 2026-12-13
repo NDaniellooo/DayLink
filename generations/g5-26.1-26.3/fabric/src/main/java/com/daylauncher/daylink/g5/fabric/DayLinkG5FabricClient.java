@@ -16,7 +16,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.PauseScreen;
 import org.lwjgl.glfw.GLFW;
 
-/** Adaptador Fabric 1.20.1 usando exclusivamente eventos nativos de Fabric API (cero mixins). */
+/** Adaptador Fabric 26.x usando exclusivamente eventos nativos de Fabric API (cero mixins). */
 public final class DayLinkG5FabricClient implements ClientModInitializer {
     private static KeyMapping openVoiceKey;
     private static G5PlatformBridge bridge;
@@ -28,7 +28,7 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
                     "key.daylink.open_voice",
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_V,
-                    "key.categories.daylink"
+                    KeyMapping.Category.MISC
             ));
             bridge = new G5PlatformBridge("fabric", openVoiceKey);
             DayLinkCore.init(bridge);
@@ -56,14 +56,14 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
                 ScreenEvents.afterRender(screen).register((s, g, mx, my, tickDelta) ->
                         core.getPauseUi().render(new GuiGraphicsCanvas(g), mx, my));
 
-                ScreenMouseEvents.allowMouseClick(screen).register((s, mx, my, btn) ->
-                        !core.getPauseUi().mouseClicked(mx, my, btn));
+                ScreenMouseEvents.allowMouseClick(screen).register((s, click) ->
+                        !core.getPauseUi().mouseClicked(click.x(), click.y(), click.button()));
 
                 ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, horiz, vert) ->
                         !core.getPauseUi().mouseScrolled(mx, my, vert));
 
-                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) ->
-                        !core.getPauseUi().keyPressed(key, scan, mods));
+                ScreenKeyboardEvents.allowKeyPress(screen).register((s, input) ->
+                        !core.getPauseUi().keyPressed(input.key(), input.scancode(), input.modifiers()));
             });
 
             ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
@@ -71,7 +71,7 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
                 if (core != null) core.shutdown();
             });
         } catch (Throwable t) {
-            if (bridge != null) bridge.logWarn("[DayLink] Fallo seguro en Fabric init: " + t.getMessage());
+            if (bridge != null) bridge.logWarn("[DayLink] Fallo seguro en Fabric G5 init: " + t.getMessage());
         }
     }
 }

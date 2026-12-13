@@ -5,9 +5,11 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
-/** Pantalla fina de Interfaz 1 (Tecla V): no pausa el juego ni dibuja fondo. */
+/** Pantalla fina de Interfaz 1 (Tecla V) para MC 26.x: no pausa el juego ni dibuja fondo. */
 public final class DayLinkVoiceScreen extends Screen {
     private final Screen parent;
     private final KeyMapping openVoiceKey;
@@ -33,7 +35,6 @@ public final class DayLinkVoiceScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        // SIN renderBackground(): detrás se ve el mundo con mira, hotbar y mano.
         DayLinkCore core = DayLinkCore.get();
         if (core != null && core.isHealthy()) {
             core.getVoiceUi().render(new GuiGraphicsCanvas(g), mouseX, mouseY);
@@ -41,33 +42,33 @@ public final class DayLinkVoiceScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         DayLinkCore core = DayLinkCore.get();
-        return core != null && core.isHealthy() && core.getVoiceUi().mouseClicked(mouseX, mouseY, button);
+        return core != null && core.isHealthy() && core.getVoiceUi().mouseClicked(event.x(), event.y(), event.button());
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
         DayLinkCore core = DayLinkCore.get();
-        return core != null && core.isHealthy() && core.getVoiceUi().mouseDragged(mouseX, mouseY);
+        return core != null && core.isHealthy() && core.getVoiceUi().mouseDragged(event.x(), event.y());
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+    public boolean mouseReleased(MouseButtonEvent event) {
         DayLinkCore core = DayLinkCore.get();
         if (core != null && core.isHealthy()) {
             core.getVoiceUi().mouseReleased();
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (openVoiceKey != null && openVoiceKey.matches(keyCode, scanCode)) {
+    public boolean keyPressed(KeyEvent event) {
+        if (openVoiceKey != null && openVoiceKey.matches(event)) {
             onClose();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(event);
     }
 
     @Override

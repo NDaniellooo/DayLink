@@ -1,21 +1,15 @@
 plugins {
-    id 'com.gtnewhorizons.retrofuturagradle' version '1.4.+'
+    id 'java'
+    id 'net.minecraftforge.gradle' version '6.0.+'
     id 'com.gradleup.shadow' version '8.3.5'
 }
 
 version = rootProject.mod_version
+group = rootProject.maven_group
 
 repositories {
     mavenCentral()
-    maven { url = 'https://nexus.gtnewhorizons.com/repository/public/' }
     maven { url = 'https://maven.minecraftforge.net/' }
-}
-group = rootProject.maven_group
-
-minecraft {
-    mcVersion = '1.12.2'
-    mcpMappingChannel = 'stable'
-    mcpMappingVersion = '39'
 }
 
 java {
@@ -24,13 +18,22 @@ java {
     }
 }
 
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    mappings channel: 'stable', version: '39-1.12'
+}
+
 configurations {
     bundle
     implementation.extendsFrom bundle
 }
 
 dependencies {
-    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    bundle 'com.daylauncher.daylink:daylink-core:7.0.0'
 }
 
 processResources {
@@ -47,8 +50,16 @@ shadowJar {
     archiveClassifier = ""
 }
 
+reobf {
+    shadowJar {}
+}
+
+tasks.named("build").configure {
+    dependsOn tasks.named("reobfShadowJar")
+}
+
 tasks.register("copyDist", Copy) {
-    dependsOn shadowJar
+    dependsOn tasks.named("reobfShadowJar")
     from shadowJar.archiveFile
     into file("${rootProject.projectDir}/../../dist")
 }

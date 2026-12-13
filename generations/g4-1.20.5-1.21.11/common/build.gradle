@@ -3,6 +3,8 @@ architectury {
 }
 
 def targetMc = rootProject.ext.minecraft_version.toString()
+def is1219Plus = targetMc.startsWith("1.21.9") || targetMc.startsWith("1.21.10") || targetMc.startsWith("1.21.11")
+
 sourceSets {
     main {
         java {
@@ -24,6 +26,12 @@ sourceSets {
                     p.endsWith('/src/main/java/com/daylauncher/daylink/g4/GuiGraphicsCanvas.java')
                 }
                 srcDir "src/compat_1_21_8/java"
+            } else if (is1219Plus) {
+                exclude { e ->
+                    def p = e.file.absolutePath.replace('\\', '/')
+                    p.contains('/src/main/java/com/daylauncher/daylink/g4/')
+                }
+                srcDir "src/compat_1_21_11/java"
             }
         }
     }

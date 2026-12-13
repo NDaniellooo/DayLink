@@ -1,7 +1,6 @@
 plugins {
-    // TODO-VERIFICAR: confirmar versión estable de net.neoforged.moddev compatible con Gradle 9 y MC 26.x
-    id 'net.neoforged.moddev' version '2.0.107'
-    id 'com.gradleup.shadow' version '9.0.0-beta12'
+    id 'net.neoforged.moddev' version '2.0.+'
+    id 'com.gradleup.shadow' version '9.2.2'
 }
 
 sourceSets.main.java.srcDir file("../shared/src/main/java")
@@ -33,6 +32,10 @@ shadowJar {
     archiveBaseName = "daylink"
     archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-neoforge"
     archiveClassifier = ""
+}
+
+tasks.named("build").configure {
+    dependsOn shadowJar
 }
 
 tasks.register("copyDist", Copy) {
