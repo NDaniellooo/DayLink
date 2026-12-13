@@ -62,10 +62,8 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
                 ScreenMouseEvents.allowMouseScroll(screen).register((s, mx, my, horiz, vert) ->
                         !core.getPauseUi().mouseScrolled(mx, my, vert));
 
-                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) -> {
-                    if (key == GLFW.GLFW_KEY_BACKSPACE && core.getPauseUi().backspacePressed()) return false;
-                    return true;
-                });
+                ScreenKeyboardEvents.allowKeyPress(screen).register((s, key, scan, mods) ->
+                        !core.getPauseUi().keyPressed(key, scan, mods));
             });
 
             ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {

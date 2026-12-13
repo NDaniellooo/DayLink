@@ -8,27 +8,47 @@ import com.daylauncher.daylink.core.online.Friend;
 import com.daylauncher.daylink.core.online.OnlineClient;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Layout, hit-testing, scroll y animación de aparición (200 ms) de la INTERFAZ 2 (Menú de Pausa ESC):
+ * Layout, hit-testing, scroll suave, soporte de teclado y animaciones fluidas (60-120Hz)
+ * de la INTERFAZ 2 (Menú de Pausa ESC):
  * - Panel "Amigos DayLink" arriba-izquierda (acento morado #A78BFA, nunca tapa botones vanilla).
  * - Cápsula abajo-derecha "Mic: ON/OFF | Voz 3D (V)" con borde morado luminoso.
  * - Estado Online OFF: conserva marco, icono y título + "Modo online desactivado" + botón "Activar".
  */
 public final class PauseFriendsController {
-    private static final long ANIM_MS = 200L;
+    private static final long ANIM_MS = 260L;
+    private static final long ROW_STAGGER_MS = 45L;
 
     private final DayLinkConfig config;
     private final OnlineClient online;
     private final Platform platform;
 
     private long openedAtMs = 0L;
+    private long lastFrameNs = 0L;
+    private long lastTypeMs = 0L;
     private boolean showLeftPanel = true;
     private String searchQuery = "";
     private boolean searchFocused = false;
     private float scrollOffset = 0f;
+    private float scrollTarget = 0f;
+
+    // Estados animados (0..1) independientes de los FPS
+    private float searchFocusAnim = 0f;
+    private float searchInvHover = 0f;
+    private float reqHover = 0f;
+    private float actHover = 0f;
+    private float gearHover = 0f;
+    private float refHover = 0f;
+    private float refPulse = 0f;
+    private float capLeftHover = 0f;
+    private float capRightHover = 0f;
+    private final Map<String, Float> rowHoverMap = new HashMap<String, Float>();
+    private final Map<String, Float> btnHoverMap = new HashMap<String, Float>();
 
     private float panelX, panelY, panelW, panelH, pad, radius;
     private float searchX, searchY, searchW, searchH;
@@ -49,8 +69,22 @@ public final class PauseFriendsController {
 
     public void onOpen(int width, int height) {
         this.openedAtMs = System.currentTimeMillis();
+        this.lastFrameNs = System.nanoTime();
+        this.lastTypeMs = this.openedAtMs;
         this.searchFocused = false;
         this.scrollOffset = 0f;
+        this.scrollTarget = 0f;
+        this.searchFocusAnim = 0f;
+        this.searchInvHover = 0f;
+        this.reqHover = 0f;
+        this.actHover = 0f;
+        this.gearHover = 0f;
+        this.refHover = 0f;
+        this.refPulse = 0f;
+        this.capLeftHover = 0f;
+        this.capRightHover = 0f;
+        this.rowHoverMap.clear();
+        this.btnHoverMap.clear();
         layout(width, height);
     }
 
@@ -112,20 +146,67 @@ public final class PauseFriendsController {
     }
 
     public boolean isShowingLeftPanel() { return showLeftPanel; }
+    public boolean isSearchFocused() { return searchFocused && online.isOnlineActive(); }
     public float[] getLeftPanelBounds() { return new float[] { panelX, panelY, panelW, panelH }; }
     public float[] getCapsuleBounds() { return new float[] { capX, capY, capW, capH }; }
 
-    public void render(Canvas c, double mouseX, double mouseY) {
-        float ease = UiTheme.easeOutCubic((System.currentTimeMillis() - openedAtMs) / (float) ANIM_MS);
-        float inv = 1f - ease;
-
-        if (showLeftPanel) {
-            renderFriendsPanel(c, mouseX, mouseY, ease, -14f * inv);
+    private float computeDt() {
+        long now = System.nanoTime();
+        if (lastFrameNs == 0L) {
+            lastFrameNs = now;
+            return 0.016f;
         }
-        renderCapsule(c, mouseX, mouseY, ease, 10f * inv);
+        float dt = (now - lastFrameNs) / 1_000_000_000f;
+        lastFrameNs = now;
+        return UiTheme.clamp(dt, 0.001f, 0.05f);
     }
 
-    private void renderFriendsPanel(Canvas c, double mx, double my, float ease, float xOff) {
+    private static float damp(float current, float target, float speed, float dt) {
+        float factor = 1.0f - (float) Math.exp(-speed * dt);
+        float next = current + (target - current) * factor;
+        return Math.abs(target - next) < 0.002f ? target : next;
+    }
+
+    private static int mixRgb(int c1, int c2, float t) {
+        float ct = UiTheme.clamp(t, 0f, 1f);
+        int r1 = (c1 >> 16) & 0xFF, g1 = (c1 >> 8) & 0xFF, b1 = c1 & 0xFF;
+        int r2 = (c2 >> 16) & 0xFF, g2 = (c2 >> 8) & 0xFF, b2 = c2 & 0xFF;
+        int r = Math.round(r1 + (r2 - r1) * ct);
+        int g = Math.round(g1 + (g2 - g1) * ct);
+        int b = Math.round(b1 + (b2 - b1) * ct);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    public void render(Canvas c, double mouseX, double mouseY) {
+        float dt = computeDt();
+        long elapsedMs = System.currentTimeMillis() - openedAtMs;
+        float ease = UiTheme.easeOutCubic(UiTheme.clamp(elapsedMs / (float) ANIM_MS, 0f, 1f));
+        float inv = 1f - ease;
+
+        // Scroll suave con inercia
+        scrollOffset = damp(scrollOffset, scrollTarget, 14f, dt);
+
+        // Estados suaves de foco y hover
+        searchFocusAnim = damp(searchFocusAnim, searchFocused ? 1f : 0f, 16f, dt);
+        searchInvHover = damp(searchInvHover, UiTheme.hit(mouseX, mouseY, searchInvX, searchInvY, searchInvW, searchInvH) ? 1f : 0f, 16f, dt);
+        reqHover = damp(reqHover, UiTheme.hit(mouseX, mouseY, reqX, reqY, reqW, reqH) ? 1f : 0f, 16f, dt);
+        actHover = damp(actHover, UiTheme.hit(mouseX, mouseY, actX, actY, actW, actH) ? 1f : 0f, 16f, dt);
+        gearHover = damp(gearHover, UiTheme.hit(mouseX, mouseY, gearX - 3f, gearY - 3f, gearS + 6f, gearS + 6f) ? 1f : 0f, 16f, dt);
+        refHover = damp(refHover, UiTheme.hit(mouseX, mouseY, refX - 3f, refY - 3f, refS + 6f, refS + 6f) ? 1f : 0f, 16f, dt);
+        refPulse = damp(refPulse, 0f, 6f, dt);
+
+        float midX = capX + capW * 0.48f;
+        boolean inCap = UiTheme.hit(mouseX, mouseY, capX, capY, capW, capH);
+        capLeftHover = damp(capLeftHover, (inCap && mouseX < midX) ? 1f : 0f, 16f, dt);
+        capRightHover = damp(capRightHover, (inCap && mouseX >= midX) ? 1f : 0f, 16f, dt);
+
+        if (showLeftPanel) {
+            renderFriendsPanel(c, mouseX, mouseY, ease, -18f * inv, elapsedMs, dt);
+        }
+        renderCapsule(c, mouseX, mouseY, ease, 14f * inv);
+    }
+
+    private void renderFriendsPanel(Canvas c, double mx, double my, float ease, float xOff, long elapsedMs, float dt) {
         float x = panelX + xOff;
         // Cristal oscuro translúcido + borde degradado lila-morado
         c.fillRoundRect(x, panelY, panelW, panelH, radius,
@@ -164,8 +245,7 @@ public final class PauseFriendsController {
             c.drawText(offMsg, x + (panelW - mw) * 0.5f, actY - UiTheme.clamp(panelH * 0.075f, 14f, 20f),
                     mScale, UiTheme.argb(0xCBD5E1, 0.90f * ease), false);
 
-            boolean hov = UiTheme.hit(mx, my, actX, actY, actW, actH);
-            drawActionPill(c, actX + xOff, actY, actW, actH, 6.5f, false, hov, ease);
+            drawActionPill(c, actX + xOff, actY, actW, actH, 6.5f, false, actHover, ease);
             float aw = c.measureText("Activar", mScale, false);
             c.drawText("Activar", actX + xOff + (actW - aw) * 0.5f, actY + (actH - 8f * mScale) * 0.5f,
                     mScale, UiTheme.argb(0xFFFFFF, 0.97f * ease), false);
@@ -195,17 +275,28 @@ public final class PauseFriendsController {
         cx += c.measureText(sSep, subScale, false);
         c.drawText(sOff, cx, subY, subScale, UiTheme.argb(UiTheme.OFFLINE_GRAY, 0.86f * ease), false);
 
-        // Barra de búsqueda
+        // Barra de búsqueda con animación de foco suave
         float sx = searchX + xOff;
         float sr = Math.min(7.5f, searchH * 0.36f);
-        c.fillRoundRect(sx, searchY, searchW, searchH, sr, UiTheme.argb(0x1C2030, 0.65f * ease), UiTheme.argb(0x141724, 0.70f * ease));
-        int sRim = searchFocused ? UiTheme.argb(0xC4B5FD, 0.66f * ease) : UiTheme.argb(0xFFFFFF, 0.18f * ease);
-        c.strokeRoundRectGradient(sx, searchY, searchW, searchH, sr, 0.9f, sRim, sRim, sRim, sRim);
+        int sBgTop = mixRgb(0x1C2030, 0x24283D, searchFocusAnim);
+        int sBgBot = mixRgb(0x141724, 0x1A1E30, searchFocusAnim);
+        c.fillRoundRect(sx, searchY, searchW, searchH, sr,
+                UiTheme.argb(sBgTop, (0.65f + 0.12f * searchFocusAnim) * ease),
+                UiTheme.argb(sBgBot, (0.70f + 0.10f * searchFocusAnim) * ease));
+        int sRimRgb = mixRgb(0xFFFFFF, 0xC4B5FD, searchFocusAnim);
+        int sRim = UiTheme.argb(sRimRgb, (0.18f + 0.56f * searchFocusAnim) * ease);
+        c.strokeRoundRectGradient(sx, searchY, searchW, searchH, sr, 0.9f + 0.25f * searchFocusAnim, sRim, sRim, sRim, sRim);
 
         float sIco = UiTheme.clamp(searchH * 0.40f, 7f, 9.5f);
         float sScale = UiTheme.clamp(searchH / 28f, 0.58f, 0.76f);
 
-        // Botón interno "Invitar" ajustado a su ancho real para que nunca choque con el texto de búsqueda
+        // Botón interno "Invitar" con hover suave
+        if (searchInvHover > 0.01f) {
+            c.fillRoundRect(searchInvX + xOff + 1f, searchInvY + 0.5f, searchInvW - 2f, searchInvH - 1f,
+                    Math.max(4f, sr - 2f),
+                    UiTheme.argb(0xA78BFA, 0.20f * searchInvHover * ease),
+                    UiTheme.argb(0x7C3AED, 0.16f * searchInvHover * ease));
+        }
         String invLbl = "Invitar";
         float invScale = sScale;
         float invTextW = c.measureText(invLbl, invScale, false);
@@ -216,28 +307,42 @@ public final class PauseFriendsController {
         }
         float invTotalW = sIco + 3f + invTextW;
         float invStartX = searchInvX + xOff + Math.max(3f, (searchInvW - invTotalW) * 0.5f);
-        // Separador sutil entre búsqueda e Invitar
         c.fillRect(searchInvX + xOff - 1f, searchY + 4f, 1f, searchH - 8f,
                 UiTheme.argb(0xFFFFFF, 0.14f * ease), UiTheme.argb(0xFFFFFF, 0.14f * ease));
-        c.drawIcon(IconId.PERSON_PLUS, invStartX, searchInvY + (searchInvH - sIco) * 0.5f, sIco, UiTheme.argb(0xE2E8F0, 0.92f * ease));
-        c.drawText(invLbl, invStartX + sIco + 3f, searchInvY + (searchInvH - 8f * invScale) * 0.5f,
-                invScale, UiTheme.argb(0xE2E8F0, 0.92f * ease), false);
+        int invCol = UiTheme.argb(mixRgb(0xE2E8F0, 0xFFFFFF, searchInvHover), 0.94f * ease);
+        c.drawIcon(IconId.PERSON_PLUS, invStartX, searchInvY + (searchInvH - sIco) * 0.5f, sIco, invCol);
+        c.drawText(invLbl, invStartX + sIco + 3f, searchInvY + (searchInvH - 8f * invScale) * 0.5f, invScale, invCol, false);
 
-        // Texto de búsqueda recortado estrictamente antes del separador
-        c.drawIcon(IconId.SEARCH, sx + 5.5f, searchY + (searchH - sIco) * 0.5f, sIco, UiTheme.argb(UiTheme.OFFLINE_GRAY, 0.86f * ease));
+        // Texto de búsqueda + cursor parpadeante al enfocar
+        int lumaCol = UiTheme.argb(mixRgb(UiTheme.OFFLINE_GRAY, 0xC4B5FD, searchFocusAnim), 0.90f * ease);
+        c.drawIcon(IconId.SEARCH, sx + 5.5f, searchY + (searchH - sIco) * 0.5f, sIco, lumaCol);
         float queryX = sx + 5.5f + sIco + 4f;
-        float maxQueryW = Math.max(12f, (searchInvX + xOff - 4f) - queryX);
+        float maxQueryW = Math.max(12f, (searchInvX + xOff - 5f) - queryX);
         boolean isPlaceholder = searchQuery.isEmpty() && !searchFocused;
         String rawQuery = isPlaceholder ? "Buscar amigo..." : searchQuery;
         String qText = trimToWidth(c, rawQuery, sScale, false, maxQueryW);
-        c.drawText(qText, queryX, searchY + (searchH - 8f * sScale) * 0.5f, sScale,
-                UiTheme.argb(isPlaceholder ? UiTheme.OFFLINE_GRAY : 0xF8FAFC, 0.92f * ease), false);
+        float qTextY = searchY + (searchH - 8f * sScale) * 0.5f;
+        c.drawText(qText, queryX, qTextY, sScale,
+                UiTheme.argb(isPlaceholder ? UiTheme.OFFLINE_GRAY : 0xF8FAFC, 0.94f * ease), false);
+
+        if (searchFocused) {
+            long blinkAge = System.currentTimeMillis() - lastTypeMs;
+            boolean caretVisible = (blinkAge < 400L) || (((blinkAge / 530L) & 1L) == 0L);
+            if (caretVisible) {
+                float caretX = Math.min(queryX + c.measureText(qText, sScale, false) + 1f, searchInvX + xOff - 4f);
+                float caretH = Math.max(7f, searchH * 0.50f);
+                float caretY = searchY + (searchH - caretH) * 0.5f;
+                c.fillRect(caretX, caretY, 1.1f, caretH,
+                        UiTheme.argb(0xC4B5FD, 0.95f * ease),
+                        UiTheme.argb(0xA78BFA, 0.95f * ease));
+            }
+        }
 
         // Divisoria superior
         float divTop = searchY + searchH + UiTheme.clamp(panelH * 0.020f, 3.5f, 6f);
         c.fillRect(x + pad, divTop, panelW - pad * 2f, 1f, UiTheme.argb(0xFFFFFF, 0.14f * ease), UiTheme.argb(0xFFFFFF, 0.14f * ease));
 
-        // Lista con clip + scroll discreto
+        // Lista con clip, entrada escalonada y hover suave por fila
         List<Friend> visible = filterFriends(all);
         c.pushClip(Math.round(x + pad - 2f), Math.round(listTopY), Math.round(panelW - pad * 2f + 4f), Math.round(listBotY - listTopY));
 
@@ -252,41 +357,60 @@ public final class PauseFriendsController {
             if (ry + rowH < listTopY - 2f || ry > listBotY + 2f) continue;
             Friend f = visible.get(i);
             boolean on = f.isOnline();
+            String key = (f.username != null ? f.username : "") + "#" + i;
 
-            float avX = x + pad;
+            // Entrada escalonada suave por fila
+            long rowDelay = Math.min(i, 6) * ROW_STAGGER_MS;
+            float rowEase = UiTheme.easeOutCubic(UiTheme.clamp((elapsedMs - rowDelay) / 220f, 0f, 1f));
+            float rowXOff = -10f * (1f - rowEase);
+            float effEase = ease * rowEase;
+
+            boolean rowHoveredNow = my >= listTopY && my <= listBotY
+                    && UiTheme.hit(mx, my, panelX + pad - 2f, ry + 1f, panelW - pad * 2f + 4f, rowH - 2f);
+            float prevRowH = rowHoverMap.containsKey(key) ? rowHoverMap.get(key) : 0f;
+            float rowHov = damp(prevRowH, rowHoveredNow ? 1f : 0f, 14f, dt);
+            rowHoverMap.put(key, rowHov);
+
+            if (rowHov > 0.01f) {
+                c.fillRoundRect(x + pad - 2f + rowXOff, ry + 1.5f, panelW - pad * 2f + 4f, rowH - 3f, 6.5f,
+                        UiTheme.argb(0xFFFFFF, 0.06f * rowHov * effEase),
+                        UiTheme.argb(0xA78BFA, 0.04f * rowHov * effEase));
+            }
+
+            float avX = x + pad + rowXOff;
             float avY = ry + (rowH - avS) * 0.5f;
-            c.drawSkinFace(f.username, avX, avY, avS, ease);
+            c.drawSkinFace(f.username, avX, avY, avS, effEase);
             c.drawCircle(avX + avS - 1.5f, avY + avS - 1.5f, 2.4f,
-                    UiTheme.argb(on ? UiTheme.ONLINE_GREEN : 0x6B7280, ease));
+                    UiTheme.argb(on ? UiTheme.ONLINE_GREEN : 0x6B7280, effEase));
 
-            float bx = x + panelW - pad - btnW;
+            float bx = x + panelW - pad - btnW + rowXOff;
             float infoX = avX + avS + UiTheme.clamp(panelW * 0.045f, 5f, 8f);
-            float maxInfoW = Math.max(16f, (on ? (bx - 4f) : (x + panelW - pad)) - infoX);
+            float maxInfoW = Math.max(16f, (on ? (bx - 4f) : (x + panelW - pad + rowXOff)) - infoX);
 
             String safeName = trimToWidth(c, f.username, nScale, true, maxInfoW);
-            c.drawText(safeName, infoX, ry + rowH * 0.19f, nScale, UiTheme.argb(0xFFFFFF, ease), true);
+            c.drawText(safeName, infoX, ry + rowH * 0.19f, nScale, UiTheme.argb(0xFFFFFF, effEase), true);
 
             String rawSub = f.getSubtitle();
             float stScale = stScaleBase;
             float subW = c.measureText(rawSub, stScale, false);
             if (subW > maxInfoW && subW > 1f) {
                 float shrunk = stScale * (maxInfoW / subW);
-                if (shrunk >= 0.52f) {
-                    stScale = shrunk;
-                } else {
-                    stScale = 0.52f;
-                }
+                stScale = shrunk >= 0.52f ? shrunk : 0.52f;
             }
             String safeSub = trimToWidth(c, rawSub, stScale, false, maxInfoW);
             c.drawText(safeSub, infoX, ry + rowH * 0.55f, stScale,
-                    UiTheme.argb(on ? UiTheme.ONLINE_GREEN : UiTheme.OFFLINE_GRAY, 0.90f * ease), false);
+                    UiTheme.argb(on ? UiTheme.ONLINE_GREEN : UiTheme.OFFLINE_GRAY, 0.90f * effEase), false);
 
             if (on) {
                 boolean invited = online.isInvited(f.username);
                 float by = ry + (rowH - btnH) * 0.5f;
-                boolean hov = !invited && my >= listTopY && my <= listBotY
+                boolean btnNow = !invited && my >= listTopY && my <= listBotY
                         && UiTheme.hit(mx, my, panelX + panelW - pad - btnW, by, btnW, btnH);
-                drawActionPill(c, bx, by, btnW, btnH, 5.5f, invited, hov, ease);
+                float prevBtnH = btnHoverMap.containsKey(key) ? btnHoverMap.get(key) : 0f;
+                float btnHov = damp(prevBtnH, btnNow ? 1f : 0f, 16f, dt);
+                btnHoverMap.put(key, btnHov);
+
+                drawActionPill(c, bx, by, btnW, btnH, 5.5f, invited, btnHov, effEase);
                 String bt = invited ? "Invitado" : "Invitar";
                 float bs = UiTheme.clamp(btnH / 24f, 0.56f, 0.74f);
                 float bw = c.measureText(bt, bs, false);
@@ -295,7 +419,7 @@ public final class PauseFriendsController {
                     bw = c.measureText(bt, bs, false);
                 }
                 c.drawText(bt, bx + (btnW - bw) * 0.5f, by + (btnH - 8f * bs) * 0.5f, bs,
-                        UiTheme.argb(invited ? 0x9CA3AF : 0xF8FAFC, (invited ? 0.80f : 0.97f) * ease), false);
+                        UiTheme.argb(invited ? 0x9CA3AF : 0xF8FAFC, (invited ? 0.80f : 0.97f) * effEase), false);
             }
         }
         c.popClip();
@@ -304,12 +428,23 @@ public final class PauseFriendsController {
         float divBot = footerY - UiTheme.clamp(panelH * 0.016f, 3f, 5f);
         c.fillRect(x + pad, divBot, panelW - pad * 2f, 1f, UiTheme.argb(0xFFFFFF, 0.14f * ease), UiTheme.argb(0xFFFFFF, 0.14f * ease));
 
-        // Pie
-        c.drawIcon(IconId.GEAR, gearX + xOff, gearY, gearS, UiTheme.argb(0xCBD5E1, 0.88f * ease));
-        c.drawIcon(IconId.REFRESH, refX + xOff, refY, refS, UiTheme.argb(0xCBD5E1, 0.88f * ease));
+        // Pie con hover suave en iconos
+        if (gearHover > 0.01f) {
+            c.drawCircle(gearX + xOff + gearS * 0.5f, gearY + gearS * 0.5f, gearS * 0.78f,
+                    UiTheme.argb(0xA78BFA, 0.18f * gearHover * ease));
+        }
+        c.drawIcon(IconId.GEAR, gearX + xOff, gearY, gearS,
+                UiTheme.argb(mixRgb(0xCBD5E1, 0xFFFFFF, gearHover), (0.88f + 0.10f * gearHover) * ease));
 
-        boolean hovReq = UiTheme.hit(mx, my, reqX, reqY, reqW, reqH);
-        drawActionPill(c, reqX + xOff, reqY, reqW, reqH, 6f, false, hovReq, ease);
+        float refHighlight = Math.max(refHover, refPulse);
+        if (refHighlight > 0.01f) {
+            c.drawCircle(refX + xOff + refS * 0.5f, refY + refS * 0.5f, refS * 0.78f,
+                    UiTheme.argb(0xA78BFA, 0.22f * refHighlight * ease));
+        }
+        c.drawIcon(IconId.REFRESH, refX + xOff, refY, refS,
+                UiTheme.argb(mixRgb(0xCBD5E1, 0xC4B5FD, refHighlight), (0.88f + 0.10f * refHighlight) * ease));
+
+        drawActionPill(c, reqX + xOff, reqY, reqW, reqH, 6f, false, reqHover, ease);
         String reqLbl = "Solicitudes (" + online.getPendingRequestsCount() + ")";
         float rScale = UiTheme.clamp(reqH / 25f, 0.56f, 0.74f);
         float rIco = UiTheme.clamp(reqH * 0.44f, 7f, 9.5f);
@@ -331,13 +466,16 @@ public final class PauseFriendsController {
         float y = capY + yOff;
         float r = capH * 0.5f;
         float midX = capX + capW * 0.48f;
+        float capGlow = Math.max(capLeftHover, capRightHover);
 
-        c.fillRoundRect(capX, y, capW, capH, r, UiTheme.argb(0x151829, 0.78f * ease), UiTheme.argb(0x0D0F1B, 0.84f * ease));
-        c.strokeRoundRectGradient(capX, y, capW, capH, r, 1.35f,
-                UiTheme.argb(0xD8B4FE, 0.85f * ease),
-                UiTheme.argb(UiTheme.PURPLE, 0.70f * ease),
-                UiTheme.argb(0x7C3AED, 0.60f * ease),
-                UiTheme.argb(0xC084FC, 0.78f * ease));
+        c.fillRoundRect(capX, y, capW, capH, r,
+                UiTheme.argb(mixRgb(0x151829, 0x1E2238, capGlow), 0.80f * ease),
+                UiTheme.argb(mixRgb(0x0D0F1B, 0x141728, capGlow), 0.86f * ease));
+        c.strokeRoundRectGradient(capX, y, capW, capH, r, 1.35f + 0.25f * capGlow,
+                UiTheme.argb(0xD8B4FE, (0.82f + 0.16f * capGlow) * ease),
+                UiTheme.argb(UiTheme.PURPLE, (0.70f + 0.20f * capGlow) * ease),
+                UiTheme.argb(0x7C3AED, (0.60f + 0.20f * capGlow) * ease),
+                UiTheme.argb(0xC084FC, (0.78f + 0.16f * capGlow) * ease));
 
         float sepPad = Math.max(4f, capH * 0.24f);
         c.fillRect(midX, y + sepPad, 1f, capH - sepPad * 2f, UiTheme.argb(0xFFFFFF, 0.22f * ease), UiTheme.argb(0xFFFFFF, 0.22f * ease));
@@ -357,7 +495,7 @@ public final class PauseFriendsController {
             mw = c.measureText(micTxt, mScale, false);
         }
         float mStart = capX + Math.max(5f, (leftW - (iSize + 4.5f + mw)) * 0.5f);
-        int micCol = UiTheme.argb(0xF8FAFC, (voiceOn ? 0.97f : 0.58f) * ease);
+        int micCol = UiTheme.argb(mixRgb(0xF8FAFC, 0xFFFFFF, capLeftHover), ((voiceOn ? 0.95f : 0.60f) + 0.05f * capLeftHover) * ease);
         c.drawIcon(micOn ? IconId.MIC : IconId.MIC_OFF, mStart, iy, iSize, micCol);
         c.drawText(micTxt, mStart + iSize + 4.5f, y + (capH - 8f * mScale) * 0.5f, mScale, micCol, false);
 
@@ -370,7 +508,7 @@ public final class PauseFriendsController {
             vw = c.measureText(vTxt, vScale, false);
         }
         float vStart = midX + Math.max(5f, (rightW - (iSize + 4.5f + vw)) * 0.5f);
-        int vCol = UiTheme.argb(0xF8FAFC, 0.97f * ease);
+        int vCol = UiTheme.argb(mixRgb(0xF8FAFC, 0xE9D5FF, capRightHover), 0.97f * ease);
         c.drawIcon(IconId.SPEAKER, vStart, iy, iSize, vCol);
         c.drawText(vTxt, vStart + iSize + 4.5f, y + (capH - 8f * vScale) * 0.5f, vScale, vCol, false);
     }
@@ -418,6 +556,7 @@ public final class PauseFriendsController {
 
         if (UiTheme.hit(mx, my, searchX, searchY, searchW, searchH)) {
             searchFocused = true;
+            lastTypeMs = System.currentTimeMillis();
             return true;
         }
         searchFocused = false;
@@ -445,6 +584,7 @@ public final class PauseFriendsController {
             return true;
         }
         if (UiTheme.hit(mx, my, refX - 3f, refY - 3f, refS + 6f, refS + 6f)) {
+            refPulse = 1.0f;
             online.refreshNow();
             return true;
         }
@@ -466,7 +606,66 @@ public final class PauseFriendsController {
         List<Friend> visible = filterFriends(online.getFriends());
         float maxScroll = Math.max(0f, visible.size() * rowH - Math.max(1f, listBotY - listTopY));
         if (maxScroll <= 0f) return false;
-        scrollOffset = UiTheme.clamp(scrollOffset - (float) (delta * rowH * 0.65), 0f, maxScroll);
+        scrollTarget = UiTheme.clamp(scrollTarget - (float) (delta * rowH * 0.75), 0f, maxScroll);
+        return true;
+    }
+
+    /**
+     * Maneja teclas GLFW directamente (útil en Fabric donde ScreenKeyboardEvents no expone charTyped).
+     * Devuelve true si la tecla fue consumida por la barra de búsqueda.
+     */
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (!searchFocused || !online.isOnlineActive()) return false;
+        lastTypeMs = System.currentTimeMillis();
+
+        // ESC: salir del foco de búsqueda sin cerrar el menú de pausa
+        if (keyCode == 256) {
+            searchFocused = false;
+            return true;
+        }
+        // ENTER / KP_ENTER: confirmar búsqueda y quitar foco
+        if (keyCode == 257 || keyCode == 335) {
+            searchFocused = false;
+            return true;
+        }
+        // BACKSPACE
+        if (keyCode == 259) {
+            if ((modifiers & 2) != 0) {
+                searchQuery = "";
+                scrollTarget = 0f;
+                scrollOffset = 0f;
+                return true;
+            }
+            return backspacePressed();
+        }
+        // DELETE
+        if (keyCode == 261) {
+            searchQuery = "";
+            scrollTarget = 0f;
+            scrollOffset = 0f;
+            return true;
+        }
+
+        boolean shift = (modifiers & 1) != 0;
+        if (keyCode >= 65 && keyCode <= 90) {
+            char ch = (char) (shift ? keyCode : (keyCode + 32));
+            return charTyped(ch);
+        }
+        if (keyCode >= 48 && keyCode <= 57) {
+            return charTyped((char) keyCode);
+        }
+        if (keyCode >= 320 && keyCode <= 329) {
+            return charTyped((char) ('0' + (keyCode - 320)));
+        }
+        if (keyCode == 32) {
+            return charTyped(' ');
+        }
+        if (keyCode == 45) {
+            return charTyped(shift ? '_' : '-');
+        }
+        if (keyCode == 46) {
+            return charTyped('.');
+        }
         return true;
     }
 
@@ -474,7 +673,9 @@ public final class PauseFriendsController {
         if (!searchFocused || !online.isOnlineActive()) return false;
         if (ch >= 32 && searchQuery.length() < 24) {
             searchQuery += ch;
+            scrollTarget = 0f;
             scrollOffset = 0f;
+            lastTypeMs = System.currentTimeMillis();
             return true;
         }
         return false;
@@ -484,7 +685,9 @@ public final class PauseFriendsController {
         if (!searchFocused || !online.isOnlineActive()) return false;
         if (!searchQuery.isEmpty()) {
             searchQuery = searchQuery.substring(0, searchQuery.length() - 1);
+            scrollTarget = 0f;
             scrollOffset = 0f;
+            lastTypeMs = System.currentTimeMillis();
         }
         return true;
     }
@@ -514,13 +717,18 @@ public final class PauseFriendsController {
         return text.substring(0, end) + ell;
     }
 
-    private void drawActionPill(Canvas c, float x, float y, float w, float h, float r, boolean dim, boolean hov, float a) {
+    private void drawActionPill(Canvas c, float x, float y, float w, float h, float r, boolean dim, float hov, float a) {
         float eff = dim ? a * 0.55f : a;
+        float hVal = dim ? 0f : UiTheme.clamp(hov, 0f, 1f);
+        int bgTop = mixRgb(0x282C3C, 0x3D4360, hVal);
+        int bgBot = mixRgb(0x1E212E, 0x2E334D, hVal);
         c.fillRoundRect(x, y, w, h, r,
-                UiTheme.argb(!dim && hov ? 0x3A3F56 : 0x282C3C, 0.64f * eff),
-                UiTheme.argb(!dim && hov ? 0x2B2F44 : 0x1E212E, 0.70f * eff));
-        int rt = UiTheme.argb(!dim && hov ? 0xC4B5FD : 0xD8DCE8, (!dim && hov ? 0.65f : 0.34f) * eff);
-        int rb = UiTheme.argb(!dim && hov ? 0x8B5CF6 : 0x9CA3AF, (!dim && hov ? 0.45f : 0.22f) * eff);
-        c.strokeRoundRectGradient(x, y, w, h, r, 0.9f, rt, rt, rb, rb);
+                UiTheme.argb(bgTop, (0.64f + 0.10f * hVal) * eff),
+                UiTheme.argb(bgBot, (0.70f + 0.08f * hVal) * eff));
+        int rtRgb = mixRgb(0xD8DCE8, 0xC4B5FD, hVal);
+        int rbRgb = mixRgb(0x9CA3AF, 0x8B5CF6, hVal);
+        int rt = UiTheme.argb(rtRgb, (0.34f + 0.36f * hVal) * eff);
+        int rb = UiTheme.argb(rbRgb, (0.22f + 0.28f * hVal) * eff);
+        c.strokeRoundRectGradient(x, y, w, h, r, 0.9f + 0.2f * hVal, rt, rt, rb, rb);
     }
 }

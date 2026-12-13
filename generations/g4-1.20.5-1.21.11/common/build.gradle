@@ -2,6 +2,21 @@ architectury {
     common("fabric", "neoforge")
 }
 
+def targetMc = rootProject.ext.minecraft_version.toString()
+sourceSets {
+    main {
+        java {
+            if (targetMc == "1.20.6") {
+                exclude "**/GuiGraphicsCanvas.java"
+                srcDir "src/compat_1_20_6/java"
+            } else if (targetMc.startsWith("1.21.4") || targetMc.startsWith("1.21.5")) {
+                exclude "**/GuiGraphicsCanvas.java"
+                srcDir "src/compat_1_21_4/java"
+            }
+        }
+    }
+}
+
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:${rootProject.ext.fabric_loader_version}"
     implementation "com.daylauncher.daylink:daylink-core:7.0.0"
