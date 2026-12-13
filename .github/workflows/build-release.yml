@@ -42,9 +42,9 @@ jobs:
           - { name: g4-1.21.4, dir: generations/g4-1.20.5-1.21.11, java: '21', gradle: '8.14.8', args: '-Ptarget_mc=1.21.4' }
           - { name: g4-1.21.8, dir: generations/g4-1.20.5-1.21.11, java: '21', gradle: '8.14.8', args: '-Ptarget_mc=1.21.8' }
           - { name: g4-1.21.11, dir: generations/g4-1.20.5-1.21.11, java: '21', gradle: '8.14.8', args: '-Ptarget_mc=1.21.11' }
-          - { name: g5-26.1.2, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.1.0', args: '-Ptarget_mc=26.1.2' }
-          - { name: g5-26.2, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.1.0', args: '-Ptarget_mc=26.2' }
-          - { name: g5-26.3, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.1.0', args: '-Ptarget_mc=26.3' }
+          - { name: g5-26.1.2, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.2.1', args: '-Ptarget_mc=26.1.2' }
+          - { name: g5-26.2, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.2.1', args: '-Ptarget_mc=26.2' }
+          - { name: g5-26.3, dir: generations/g5-26.1-26.3, java: '25', gradle: '9.2.1', args: '-Ptarget_mc=26.3' }
           - { name: legacy-1.12.2, dir: generations/legacy-1.12.2, java: '17', gradle: '8.10.2', args: '' }
     steps:
       - uses: actions/checkout@v4

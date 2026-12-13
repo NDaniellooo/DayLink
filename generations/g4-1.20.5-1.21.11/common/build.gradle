@@ -18,6 +18,12 @@ sourceSets {
                     p.endsWith('/src/main/java/com/daylauncher/daylink/g4/GuiGraphicsCanvas.java')
                 }
                 srcDir "src/compat_1_21_4/java"
+            } else if (targetMc.startsWith("1.21.6") || targetMc.startsWith("1.21.7") || targetMc.startsWith("1.21.8")) {
+                exclude { e ->
+                    def p = e.file.absolutePath.replace('\\', '/')
+                    p.endsWith('/src/main/java/com/daylauncher/daylink/g4/GuiGraphicsCanvas.java')
+                }
+                srcDir "src/compat_1_21_8/java"
             }
         }
     }
