@@ -8,7 +8,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents;
@@ -24,7 +24,7 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         try {
-            openVoiceKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            openVoiceKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     "key.daylink.open_voice",
                     InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_V,
@@ -53,7 +53,7 @@ public final class DayLinkG5FabricClient implements ClientModInitializer {
 
                 core.getPauseUi().onOpen(scaledWidth, scaledHeight);
 
-                ScreenEvents.afterRender(screen).register((s, g, mx, my, tickDelta) ->
+                ScreenEvents.afterExtract(screen).register((s, g, mx, my, tickDelta) ->
                         core.getPauseUi().render(new GuiGraphicsCanvas(g), mx, my));
 
                 ScreenMouseEvents.allowMouseClick(screen).register((s, click) ->

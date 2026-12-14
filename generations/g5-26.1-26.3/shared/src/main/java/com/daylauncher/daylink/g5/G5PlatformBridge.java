@@ -85,7 +85,7 @@ public final class G5PlatformBridge implements Platform {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> {
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal(text), false);
+                mc.player.sendSystemMessage(Component.literal(text));
             }
         });
     }

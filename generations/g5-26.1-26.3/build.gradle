@@ -10,10 +10,13 @@ allprojects {
     group = rootProject.maven_group
 
     repositories {
-        mavenCentral()
+        exclusiveContent { forRepository { maven { url = "https://maven.fabricmc.net/" } }; filter { includeGroupByRegex "net\\.fabricmc.*" } }
+        exclusiveContent { forRepository { maven { url = "https://maven.neoforged.net/releases/" } }; filter { includeGroupByRegex "net\\.neoforged.*" } }
+        exclusiveContent { forRepository { maven { url = "https://maven.minecraftforge.net/" } }; filter { includeGroupByRegex "net\\.minecraftforge.*" } }
         maven { url = "https://maven.fabricmc.net/" }
         maven { url = "https://maven.neoforged.net/releases/" }
         maven { url = "https://maven.minecraftforge.net/" }
+        mavenCentral()
     }
 
     java {

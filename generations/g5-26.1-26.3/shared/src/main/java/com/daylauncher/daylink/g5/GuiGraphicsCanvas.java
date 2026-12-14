@@ -5,7 +5,7 @@ import com.daylauncher.daylink.core.api.IconId;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.DefaultPlayerSkin;
@@ -20,12 +20,12 @@ import java.util.UUID;
  * usando GuiGraphics oficial (Matrix3x2fStack, RenderPipelines.GUI_TEXTURED e Identifier).
  */
 public final class GuiGraphicsCanvas implements Canvas {
-    private final GuiGraphics g;
+    private final GuiGraphicsExtractor g;
     private final Minecraft mc;
     private final Font font;
     private float alpha = 1.0f;
 
-    public GuiGraphicsCanvas(GuiGraphics guiGraphics) {
+    public GuiGraphicsCanvas(GuiGraphicsExtractor guiGraphics) {
         this.g = guiGraphics;
         this.mc = Minecraft.getInstance();
         this.font = mc.font;

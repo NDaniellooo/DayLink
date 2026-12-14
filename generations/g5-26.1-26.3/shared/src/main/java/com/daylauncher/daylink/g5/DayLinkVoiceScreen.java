@@ -3,7 +3,7 @@ package com.daylauncher.daylink.g5;
 import com.daylauncher.daylink.core.DayLinkCore;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -34,7 +34,7 @@ public final class DayLinkVoiceScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         DayLinkCore core = DayLinkCore.get();
         if (core != null && core.isHealthy()) {
             core.getVoiceUi().render(new GuiGraphicsCanvas(g), mouseX, mouseY);
