@@ -1,0 +1,43 @@
+name: Build DayLink G5 (26.x Experimental)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-g5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - { name: g5-26.1.2, mc: '26.1.2' }
+          - { name: g5-26.2,   mc: '26.2' }
+          - { name: g5-26.3,   mc: '26.3' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '8' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.3.1' }
+      - name: Build ${{ matrix.name }} (Fabric / NeoForge / Forge)
+        working-directory: generations/g5-26.1-26.3
+        run: |
+          STATUS=0
+          for LOADER in fabric neoforge forge; do
+            echo "=== Building ${{ matrix.name }} ($LOADER) ==="
+            if ! gradle build copyDist -Ptarget_mc=${{ matrix.mc }} -Pg5_loader=$LOADER --no-daemon --stacktrace -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_25_X64,JAVA_HOME; then
+              echo "::warning::Falló loader $LOADER en ${{ matrix.name }}"
+              STATUS=1
+            fi
+          done
+          exit $STATUS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jars-${{ matrix.name }}
+          path: dist/*.jar
+          if-no-files-found: ignore
