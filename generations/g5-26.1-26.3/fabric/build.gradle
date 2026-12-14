@@ -43,3 +43,25 @@ tasks.register("copyDist", Copy) {
     from shadowJar.archiveFile
     into file("${rootProject.projectDir}/../../dist")
 }
+
+// Diagnostico: ./gradlew :fabric:dumpMcApi  ->  fabric/build/mc-api.txt (firmas reales de la version de MC objetivo)
+tasks.register("dumpMcApi") {
+    def cp = configurations.compileClasspath
+    def outFile = layout.buildDirectory.file("mc-api.txt")
+    doLast {
+        def classes = [
+            "net.minecraft.client.Minecraft", "net.minecraft.client.KeyMapping",
+            'com.mojang.blaze3d.platform.InputConstants$Type', "net.minecraft.client.gui.screens.Screen",
+            "net.minecraft.client.gui.GuiGraphicsExtractor", "net.minecraft.client.input.KeyEvent",
+            "net.minecraft.client.server.IntegratedServer", "net.minecraft.server.MinecraftServer",
+            "net.minecraft.client.player.LocalPlayer", "net.minecraft.client.gui.components.ChatComponent",
+            "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents"
+        ]
+        def cmd = ["javap", "-public", "-cp", cp.files.join(File.pathSeparator)] + classes
+        def proc = new ProcessBuilder(cmd).redirectErrorStream(true).start()
+        def txt = proc.inputStream.text
+        proc.waitFor()
+        outFile.get().asFile.text = txt
+        println "API volcada en ${outFile.get().asFile}"
+    }
+}

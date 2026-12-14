@@ -1,5 +1,5 @@
 // GENERACIÓN G5 (26.1 – 26.3): Java 25, Gradle 9.x, Minecraft SIN ofuscación (sin mappings).
-// TODO-VERIFICAR: confirmar versión exacta de fabric-loom-no-remap / net.neoforged.moddev para Gradle 9.x
+// NOTA: ForgeGradle 7 exige Gradle >= 9.3.0 (el workflow debe usar 9.3.0 o superior para g5).
 def targetProps = new Properties()
 file("targets/${project.property('target_mc')}.properties").withInputStream { targetProps.load(it) }
 targetProps.each { k, v -> rootProject.ext.set(k.toString(), v.toString()) }
@@ -10,10 +10,14 @@ allprojects {
     group = rootProject.maven_group
 
     repositories {
-        maven { url = "https://libraries.minecraft.net/" }
-        maven { url = "https://maven.fabricmc.net/" }
-        maven { url = "https://maven.neoforged.net/releases/" }
-        maven { url = "https://maven.minecraftforge.net/" }
+        // Repos especificos primero y filtrados por grupo: asi Maven Central NO recibe
+        // peticiones de net.fabricmc / net.neoforged / net.minecraftforge (evita 429).
+        maven { url = "https://maven.fabricmc.net/"; content { includeGroupAndSubgroups("net.fabricmc") } }
+        maven { url = "https://maven.neoforged.net/releases/"; content { includeGroupAndSubgroups("net.neoforged") } }
+        maven { url = "https://maven.minecraftforge.net/"; content { includeGroupAndSubgroups("net.minecraftforge") } }
+        maven { url = "https://libraries.minecraft.net/"; content { includeGroupAndSubgroups("com.mojang") } }
+        // Mirror de Maven Central (Google): GitHub Actions comparte IPs y Central responde 429.
+        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/"; mavenContent { releasesOnly() } }
         mavenCentral()
     }
 

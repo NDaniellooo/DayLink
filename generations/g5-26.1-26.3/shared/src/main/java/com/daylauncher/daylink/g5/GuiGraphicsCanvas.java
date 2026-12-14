@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Implementación de Canvas para Minecraft 26.x (Java 25, sin ofuscación)
- * usando GuiGraphics oficial (Matrix3x2fStack, RenderPipelines.GUI_TEXTURED e Identifier).
+ * usando GuiGraphicsExtractor oficial (26.1+) (Matrix3x2fStack, RenderPipelines.GUI_TEXTURED e Identifier).
  */
 public final class GuiGraphicsCanvas implements Canvas {
     private final GuiGraphicsExtractor g;
