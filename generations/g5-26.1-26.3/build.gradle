@@ -1,34 +1,42 @@
-// GENERACIÓN G5 (26.1 – 26.3): Java 25, Gradle 9.x, Minecraft SIN ofuscación (sin mappings).
-// NOTA: ForgeGradle 7 exige Gradle >= 9.3.0 (el workflow debe usar 9.3.0 o superior para g5).
-def targetProps = new Properties()
-file("targets/${project.property('target_mc')}.properties").withInputStream { targetProps.load(it) }
-targetProps.each { k, v -> rootProject.ext.set(k.toString(), v.toString()) }
+plugins {
+    id 'net.minecraftforge.gradle' version '[7.0,8.0)'
+    id 'com.gradleup.shadow' version '9.2.2'
+}
 
-allprojects {
-    apply plugin: "java"
-    version = rootProject.mod_version
-    group = rootProject.maven_group
+sourceSets.main.java.srcDir file("../shared/src/main/java")
+sourceSets.main.resources.srcDir file("../shared/src/main/resources")
 
-    repositories {
-        // Repos especificos primero y filtrados por grupo: asi Maven Central NO recibe
-        // peticiones de net.fabricmc / net.neoforged / net.minecraftforge (evita 429).
-        maven { url = "https://maven.fabricmc.net/"; content { includeGroupAndSubgroups("net.fabricmc") } }
-        maven { url = "https://maven.neoforged.net/releases/"; content { includeGroupAndSubgroups("net.neoforged") } }
-        maven { url = "https://maven.minecraftforge.net/"; content { includeGroupAndSubgroups("net.minecraftforge") } }
-        maven { url = "https://libraries.minecraft.net/"; content { includeGroupAndSubgroups("com.mojang") } }
-        // Mirror de Maven Central (Google): GitHub Actions comparte IPs y Central responde 429.
-        maven { url = "https://maven-central.storage-download.googleapis.com/maven2/"; mavenContent { releasesOnly() } }
-        mavenCentral()
+configurations {
+    bundle
+    implementation.extendsFrom bundle
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.ext.forge_version}")
+    bundle "com.daylauncher.daylink:daylink-core:7.0.0"
+}
+
+processResources {
+    inputs.property "version", project.version
+    inputs.property "minecraft_range", rootProject.ext.minecraft_range
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version, "minecraft_range": rootProject.ext.minecraft_range
     }
+}
 
-    java {
-        toolchain {
-            languageVersion = JavaLanguageVersion.of(25)
-        }
-    }
+shadowJar {
+    configurations = [project.configurations.bundle]
+    archiveBaseName = "daylink"
+    archiveVersion = "${project.version}+mc${rootProject.ext.minecraft_version}-forge"
+    archiveClassifier = ""
+}
 
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = "UTF-8"
-        options.release = 25
-    }
+tasks.named("build").configure {
+    dependsOn shadowJar
+}
+
+tasks.register("copyDist", Copy) {
+    dependsOn shadowJar
+    from shadowJar.archiveFile
+    into file("${rootProject.projectDir}/../../dist")
 }
