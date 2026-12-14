@@ -12,7 +12,7 @@ configurations {
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${rootProject.ext.forge_version}"
+    implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.ext.forge_version}")
     bundle "com.daylauncher.daylink:daylink-core:7.0.0"
 }
 

@@ -169,9 +169,9 @@ public final class GuiGraphicsCanvas implements Canvas {
         g.pose().translate(x, y);
         g.pose().scale(scale, scale);
         if (bold) {
-            g.drawString(font, Component.literal(text).withStyle(ChatFormatting.BOLD), 0, 0, col, false);
+            g.text(font, Component.literal(text).withStyle(ChatFormatting.BOLD), 0, 0, col, false);
         } else {
-            g.drawString(font, text, 0, 0, col, false);
+            g.text(font, text, 0, 0, col, false);
         }
         g.pose().popMatrix();
     }
